@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Mde.Project.Mobile.Core
+namespace Mde.Project.Mobile.Core.Models
 {
     public class ImportExportResult
     {
