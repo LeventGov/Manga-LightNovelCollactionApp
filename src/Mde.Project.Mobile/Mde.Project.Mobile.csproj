@@ -63,8 +63,8 @@
 
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.1" />
 		<PackageReference Include="sqlite-net-pcl" Version="1.10.196-beta" />
-		<PackageReference Include="Plugin.Firebase.Auth" Version="3.0.0" />
 		<PackageReference Include="CsvHelper" Version="30.1.1" />
+		<PackageReference Include="Plugin.Firebase.Auth" Version="3.0.0" />
 	</ItemGroup>
 
 </Project>
