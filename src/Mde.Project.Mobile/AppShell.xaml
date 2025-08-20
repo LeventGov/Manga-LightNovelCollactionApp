@@ -1,15 +1,14 @@
-<?xml version="1.0" encoding="UTF-8" ?>
 <Shell
     x:Class="Mde.Project.Mobile.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:Mde.Project.Mobile"
-    Shell.FlyoutBehavior="Disabled"
-    Title="Mde.Project.Mobile">
+    xmlns:pages="clr-namespace:Mde.Project.Mobile.Pages"
+    Shell.FlyoutBehavior="Flyout">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
-
+    <FlyoutItem Title="Login" Icon="login.png">
+        <ShellContent Route="LoginPage" ContentTemplate="{DataTemplate pages:LoginPage}" Title="Login"/>
+    </FlyoutItem>
+    <FlyoutItem Title="Registreren" Icon="register.png">
+        <ShellContent Route="RegisterPage" ContentTemplate="{DataTemplate pages:RegisterPage}" Title="Registreren"/>
+    </FlyoutItem>
 </Shell>

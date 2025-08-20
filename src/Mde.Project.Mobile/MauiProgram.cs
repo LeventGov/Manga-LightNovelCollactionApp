@@ -1,5 +1,7 @@
 ﻿using Mde.Project.Mobile.Core.Interfaces;
 using Mde.Project.Mobile.Core.Services;
+using Mde.Project.Mobile.Pages;
+using Mde.Project.Mobile.ViewModels;
 using Microsoft.Extensions.Logging;
 
 namespace Mde.Project.Mobile
@@ -28,6 +30,11 @@ namespace Mde.Project.Mobile
             builder.Services.AddSingleton<IStatsService, StatsService>();
             builder.Services.AddSingleton<IFirebaseAuthService, FirebaseAuthService>();
 
+            builder.Services.AddTransient<LoginViewModel>();
+            builder.Services.AddTransient<RegisterViewModel>();
+
+            builder.Services.AddTransient<LoginPage>();
+            builder.Services.AddTransient<RegisterPage>();
             return builder.Build();
         }
     }
