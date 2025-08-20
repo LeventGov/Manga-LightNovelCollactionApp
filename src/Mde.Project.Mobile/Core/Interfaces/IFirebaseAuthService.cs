@@ -12,5 +12,6 @@ namespace Mde.Project.Mobile.Core.Interfaces
         Task<string?> RegisterAsync(string email, string password);
         Task LogoutAsync();
         Task<string?> GetCurrentUserIdAsync();
+        Task<bool> IsUserLoggedInAsync();
     }
 }
