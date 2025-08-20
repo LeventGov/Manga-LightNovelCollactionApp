@@ -14,6 +14,8 @@ namespace Mde.Project.Mobile.ViewModels
     public class LoginViewModel : INotifyPropertyChanged
     {
         private readonly IFirebaseAuthService _authService;
+        private readonly AppShell _shell;
+
         private string _email = string.Empty;
         private string _password = string.Empty;
         private string _errorMessage = string.Empty;
@@ -41,9 +43,10 @@ namespace Mde.Project.Mobile.ViewModels
         public ICommand LoginCommand { get; }
         public ICommand GoToRegisterCommand { get; }
 
-        public LoginViewModel(IFirebaseAuthService authService)
+        public LoginViewModel(IFirebaseAuthService authService, AppShell shell)
         {
             _authService = authService;
+            _shell = shell;
             LoginCommand = new Command(async () => await LoginAsync());
             GoToRegisterCommand = new Command(async () => await Shell.Current.GoToAsync("//RegisterPage"));
         }
@@ -58,7 +61,7 @@ namespace Mde.Project.Mobile.ViewModels
                 if (string.IsNullOrEmpty(userId))
                     ErrorMessage = "Login mislukt. Controleer je gegevens.";
                 else
-                    await Shell.Current.GoToAsync("//MainPage");
+                    await _shell.SetMenuAsync();
             }
             catch
             {

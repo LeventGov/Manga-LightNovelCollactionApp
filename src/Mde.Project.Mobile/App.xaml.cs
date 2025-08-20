@@ -2,11 +2,10 @@
 {
     public partial class App : Application
     {
-        public App()
+        public App(IServiceProvider services)
         {
             InitializeComponent();
-
-            MainPage = new AppShell();
+            MainPage = services.GetRequiredService<AppShell>();
         }
     }
 }

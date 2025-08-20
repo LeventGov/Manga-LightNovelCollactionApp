@@ -30,11 +30,20 @@ namespace Mde.Project.Mobile
             builder.Services.AddSingleton<IStatsService, StatsService>();
             builder.Services.AddSingleton<IFirebaseAuthService, FirebaseAuthService>();
 
-            builder.Services.AddTransient<LoginViewModel>();
+            builder.Services.AddSingleton<AppShell>();
+            builder.Services.AddSingleton<App>();
+
+            builder.Services.AddTransient<MainViewModel>();
+            builder.Services.AddTransient<LoginViewModel>(provider =>
+                new LoginViewModel(
+                    provider.GetRequiredService<IFirebaseAuthService>(),
+                    provider.GetRequiredService<AppShell>()));
             builder.Services.AddTransient<RegisterViewModel>();
 
+            builder.Services.AddTransient<Mde.Project.Mobile.Pages.MainPage>();
             builder.Services.AddTransient<LoginPage>();
             builder.Services.AddTransient<RegisterPage>();
+
             return builder.Build();
         }
     }

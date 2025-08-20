@@ -2,13 +2,5 @@
     x:Class="Mde.Project.Mobile.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:pages="clr-namespace:Mde.Project.Mobile.Pages"
     Shell.FlyoutBehavior="Flyout">
-
-    <FlyoutItem Title="Login" Icon="login.png">
-        <ShellContent Route="LoginPage" ContentTemplate="{DataTemplate pages:LoginPage}" Title="Login"/>
-    </FlyoutItem>
-    <FlyoutItem Title="Registreren" Icon="register.png">
-        <ShellContent Route="RegisterPage" ContentTemplate="{DataTemplate pages:RegisterPage}" Title="Registreren"/>
-    </FlyoutItem>
 </Shell>
