@@ -40,11 +40,13 @@ namespace Mde.Project.Mobile
                     provider.GetRequiredService<AppShell>()));
             builder.Services.AddTransient<RegisterViewModel>();
             builder.Services.AddTransient<AddItemViewModel>();
+            builder.Services.AddTransient<CollectionViewModel>();
 
             builder.Services.AddTransient<Mde.Project.Mobile.Pages.MainPage>();
             builder.Services.AddTransient<LoginPage>();
             builder.Services.AddTransient<RegisterPage>();
             builder.Services.AddTransient<AddItemPage>();
+            builder.Services.AddTransient<CollectionPage>();
 
             return builder.Build();
         }

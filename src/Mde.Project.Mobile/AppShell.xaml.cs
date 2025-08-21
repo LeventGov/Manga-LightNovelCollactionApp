@@ -84,6 +84,23 @@ namespace Mde.Project.Mobile
                     };
                     Items.Add(addItem);
 
+                    var collectie = new FlyoutItem
+                    {
+                        Title = "Collectie",
+                        Icon = "collectie.png",
+                        Items =
+                        {
+                            new ShellContent
+                            {
+                                Title = "Collectie",
+                                ContentTemplate = new DataTemplate(() =>
+                                    new Mde.Project.Mobile.Pages.CollectionPage(_services.GetRequiredService<CollectionViewModel>())),
+                                Route = "CollectionPage"
+                            }
+                        }
+                    };
+                    Items.Add(collectie);
+
                     var logout = new MenuItem
                     {
                         Text = "Loguit",
