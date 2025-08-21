@@ -39,10 +39,12 @@ namespace Mde.Project.Mobile
                     provider.GetRequiredService<IFirebaseAuthService>(),
                     provider.GetRequiredService<AppShell>()));
             builder.Services.AddTransient<RegisterViewModel>();
+            builder.Services.AddTransient<AddItemViewModel>();
 
             builder.Services.AddTransient<Mde.Project.Mobile.Pages.MainPage>();
             builder.Services.AddTransient<LoginPage>();
             builder.Services.AddTransient<RegisterPage>();
+            builder.Services.AddTransient<AddItemPage>();
 
             return builder.Build();
         }

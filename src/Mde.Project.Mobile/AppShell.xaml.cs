@@ -67,6 +67,23 @@ namespace Mde.Project.Mobile
                     };
                     Items.Add(home);
 
+                    var addItem = new FlyoutItem
+                    {
+                        Title = "Toevoegen",
+                        Icon = "add.png",
+                        Items =
+                        {
+                            new ShellContent
+                            {
+                                Title = "Item Toevoegen",
+                                ContentTemplate = new DataTemplate(() =>
+                                    new Mde.Project.Mobile.Pages.AddItemPage(_services.GetRequiredService<AddItemViewModel>())),
+                                Route = "AddItemPage"
+                            }
+                        }
+                    };
+                    Items.Add(addItem);
+
                     var logout = new MenuItem
                     {
                         Text = "Loguit",
