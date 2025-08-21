@@ -49,7 +49,7 @@ namespace Mde.Project.Mobile.ViewModels
             _collectionService = collectionService;
 
             ToCollectionCommand = new Command(async () => await Shell.Current.GoToAsync("//CollectionPage"));
-            ToAddCommand = new Command(async () => await Shell.Current.GoToAsync("//AddPage"));
+            ToAddCommand = new Command(async () => await Shell.Current.GoToAsync("//AddItemPage"));
             ToStatsCommand = new Command(async () => await Shell.Current.GoToAsync("//StatsPage"));
             ToImportExportCommand = new Command(async () => await Shell.Current.GoToAsync("//ImportExportPage"));
             ToItemDetailsCommand = new Command<string>(async (id) =>
@@ -63,7 +63,24 @@ namespace Mde.Project.Mobile.ViewModels
             };
         }
 
+        public async Task LoadAsync()
+        {
+            var allItems = await _collectionService.GetAllAsync();
+
+            MangaCount = allItems.Count(m => m.Type.Equals("Manga", StringComparison.OrdinalIgnoreCase));
+            LightNovelCount = allItems.Count(m => m.Type.Equals("Light Novel", StringComparison.OrdinalIgnoreCase));
+
+            RecentManga.Clear();
+            foreach (var item in allItems.OrderByDescending(m => m.Id).Take(5))
+                RecentManga.Add(item);
+
+            OnPropertyChanged(nameof(IsRecentEmpty));
+            OnPropertyChanged(nameof(IsRecentNotEmpty));
+        }
+
         protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
     }
 }
