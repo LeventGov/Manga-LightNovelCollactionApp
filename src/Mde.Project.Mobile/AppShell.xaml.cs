@@ -101,6 +101,23 @@ namespace Mde.Project.Mobile
                     };
                     Items.Add(collectie);
 
+                    var stats = new FlyoutItem
+                    {
+                        Title = "Statistieken",
+                        Icon = "stats.png",
+                        Items =
+                        {
+                            new ShellContent
+                            {
+                                Title = "Statistieken",
+                                ContentTemplate = new DataTemplate(() =>
+                                    new Mde.Project.Mobile.Pages.StatsPage(_services.GetRequiredService<StatsViewModel>())),
+                                Route = "StatsPage"
+                            }
+                        }
+                    };
+                    Items.Add(stats);
+
                     var logout = new MenuItem
                     {
                         Text = "Loguit",

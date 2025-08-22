@@ -41,12 +41,14 @@ namespace Mde.Project.Mobile
             builder.Services.AddTransient<RegisterViewModel>();
             builder.Services.AddTransient<AddItemViewModel>();
             builder.Services.AddTransient<CollectionViewModel>();
+            builder.Services.AddTransient<StatsViewModel>();
 
             builder.Services.AddTransient<Mde.Project.Mobile.Pages.MainPage>();
             builder.Services.AddTransient<LoginPage>();
             builder.Services.AddTransient<RegisterPage>();
             builder.Services.AddTransient<AddItemPage>();
             builder.Services.AddTransient<CollectionPage>();
+            builder.Services.AddTransient<StatsPage>();
 
             return builder.Build();
         }
