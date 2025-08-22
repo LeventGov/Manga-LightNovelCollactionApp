@@ -1,0 +1,362 @@
+﻿using Mde.Project.Mobile.Core.Interfaces;
+using Mde.Project.Mobile.Core.Models;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Input;
+
+namespace Mde.Project.Mobile.ViewModels
+{
+    public class BookEditViewModel : INotifyPropertyChanged
+    {
+        private readonly ICollectionService _collectionService;
+        private readonly IAniListService _aniListService;
+        private Manga _originalManga;
+
+        private string _coverUrl = string.Empty;
+        private string _coverImagePreview = string.Empty;
+        private string _errorMessage = string.Empty;
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        public ObservableCollection<string> TypeOptions { get; } = new() { "Manga", "Light Novel" };
+        public ObservableCollection<string> StatusOptions { get; } = new() { "Lopend", "Voltooid", "Pauze", "Geannuleerd" };
+
+        public ObservableCollection<string> GenreList { get; } = new();
+        public ObservableCollection<int> VolumeList { get; } = new();
+        public ObservableCollection<int> IrregularVolumes { get; } = new();
+        public ObservableCollection<int> AllVolumesList
+        {
+            get { return new ObservableCollection<int>(VolumeList.Concat(IrregularVolumes).OrderBy(x => x)); }
+        }
+
+        public string Title
+        {
+            get => _originalManga?.Title ?? "";
+            set { if (_originalManga != null) { _originalManga.Title = value; OnPropertyChanged(); } }
+        }
+        public string Author
+        {
+            get => _originalManga?.Author ?? "";
+            set { if (_originalManga != null) { _originalManga.Author = value; OnPropertyChanged(); } }
+        }
+        public string Type
+        {
+            get => string.IsNullOrWhiteSpace(_originalManga?.Type) ? TypeOptions.First() : _originalManga.Type;
+            set { if (_originalManga != null) { _originalManga.Type = value; OnPropertyChanged(); } }
+        }
+        public string Status
+        {
+            get
+            {
+                if (_originalManga == null || string.IsNullOrWhiteSpace(_originalManga.PublicationStatus))
+                    return StatusOptions.First();
+                return MapStatusFromApi(_originalManga.PublicationStatus);
+            }
+            set { if (_originalManga != null) { _originalManga.PublicationStatus = MapStatusToApi(value); OnPropertyChanged(); } }
+        }
+        public string TotalVolumes
+        {
+            get => _originalManga?.TotalVolumes.ToString() ?? "0";
+            set { if (_originalManga != null && int.TryParse(value, out int vol)) { _originalManga.TotalVolumes = vol; OnPropertyChanged(); } }
+        }
+        public string Rating
+        {
+            get => _originalManga?.Rating.ToString() ?? "0";
+            set { if (_originalManga != null && int.TryParse(value, out int r)) { _originalManga.Rating = Math.Clamp(r, 0, 5); OnPropertyChanged(); } }
+        }
+        public bool IsComplete
+        {
+            get => _originalManga?.IsComplete ?? false;
+            set { if (_originalManga != null) { _originalManga.IsComplete = value; OnPropertyChanged(); } }
+        }
+        public string Notes
+        {
+            get => _originalManga?.Notes ?? "";
+            set { if (_originalManga != null) { _originalManga.Notes = value; OnPropertyChanged(); } }
+        }
+        public string CoverUrl
+        {
+            get => _coverUrl;
+            set { _coverUrl = value; OnPropertyChanged(); }
+        }
+        public string CoverImagePreview
+        {
+            get => _coverImagePreview;
+            set { _coverImagePreview = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasCoverImage)); }
+        }
+        public bool HasCoverImage => !string.IsNullOrEmpty(CoverImagePreview);
+        public int OwnedCount => AllVolumesList.Count;
+
+        public string ErrorMessage
+        {
+            get => _errorMessage;
+            set { _errorMessage = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasError)); }
+        }
+        public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
+
+        public ICommand SaveCommand { get; }
+        public ICommand CancelCommand { get; }
+        public ICommand AniListFillCommand { get; }
+        public ICommand SelectImageCommand { get; }
+        public ICommand RemoveGenreCommand { get; }
+        public ICommand RemoveVolumeCommand { get; }
+
+        public BookEditViewModel(ICollectionService collectionService, IAniListService aniListService)
+        {
+            _collectionService = collectionService;
+            _aniListService = aniListService;
+
+            SaveCommand = new Command(async () => await SaveManga());
+            CancelCommand = new Command(async () => await Shell.Current.GoToAsync(".."));
+            AniListFillCommand = new Command(async () => await OnAniListFill());
+            SelectImageCommand = new Command(async () => await OnSelectImage());
+            RemoveGenreCommand = new Command<string>(RemoveGenre);
+            RemoveVolumeCommand = new Command<int>(RemoveVolume);
+        }
+
+        public async Task LoadAsync(int mangaId)
+        {
+            try
+            {
+                if (mangaId <= 0) throw new ArgumentException("Geen geldig id opgegeven.");
+                _originalManga = await _collectionService.GetByIdAsync(mangaId);
+
+                if (_originalManga == null)
+                {
+                    ErrorMessage = "Manga niet gevonden in collectie.";
+                    return;
+                }
+
+                _originalManga.OwnedVolumes ??= new();
+                _originalManga.Genres ??= new();
+                GenreList.Clear();
+                foreach (var g in _originalManga.Genres.Distinct(StringComparer.OrdinalIgnoreCase))
+                    GenreList.Add(g);
+
+                VolumeList.Clear();
+                IrregularVolumes.Clear();
+                int maxVolume = int.TryParse(TotalVolumes, out var tv) ? tv : 0;
+
+                foreach (var v in _originalManga.OwnedVolumes.Distinct())
+                {
+                    if (maxVolume > 0 && v <= maxVolume)
+                        VolumeList.Add(v);
+                    else
+                        IrregularVolumes.Add(v);
+                }
+                CoverUrl = _originalManga.CoverUrl ?? "";
+                CoverImagePreview = !string.IsNullOrEmpty(_originalManga.CoverUrl) && File.Exists(_originalManga.CoverUrl) ? _originalManga.CoverUrl : null;
+
+                OnPropertyChanged(null);
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Kon manga niet laden: {ex.Message}";
+            }
+        }
+
+        public void AddGenre(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input)) return;
+            var norm = char.ToUpper(input[0]) + input.Substring(1).ToLower();
+            if (!GenreList.Contains(norm, StringComparer.OrdinalIgnoreCase))
+                GenreList.Add(norm);
+        }
+        private void RemoveGenre(string genre) => GenreList.Remove(genre);
+
+        public void AddVolume(int nr)
+        {
+            if (!VolumeList.Contains(nr) && !IrregularVolumes.Contains(nr))
+            {
+                VolumeList.Add(nr);
+                OnPropertyChanged(nameof(AllVolumesList));
+                OnPropertyChanged(nameof(OwnedCount));
+            }
+        }
+        public void RemoveVolume(int nr)
+        {
+            bool changed = false;
+            if (VolumeList.Contains(nr)) { VolumeList.Remove(nr); changed = true; }
+            if (IrregularVolumes.Contains(nr)) { IrregularVolumes.Remove(nr); changed = true; }
+            if (changed)
+            {
+                OnPropertyChanged(nameof(AllVolumesList));
+                OnPropertyChanged(nameof(OwnedCount));
+            }
+        }
+        public void AddIrregularVolume(int nr)
+        {
+            if (!IrregularVolumes.Contains(nr) && !VolumeList.Contains(nr))
+            {
+                IrregularVolumes.Add(nr);
+                OnPropertyChanged(nameof(AllVolumesList));
+                OnPropertyChanged(nameof(OwnedCount));
+            }
+        }
+        public void AddSequentialVolume()
+        {
+            var alle = AllVolumesList.OrderBy(x => x).ToList();
+            int maxVol = int.TryParse(TotalVolumes, out var tv) ? tv : 0;
+            int next = 1;
+            while (alle.Contains(next) && (maxVol == 0 || next <= maxVol))
+                next++;
+            AddVolume(next);
+        }
+
+        private async Task OnAniListFill()
+        {
+            ErrorMessage = "";
+            if (string.IsNullOrWhiteSpace(Title))
+            {
+                ErrorMessage = "Voer eerst een titel in om te zoeken.";
+                return;
+            }
+            try
+            {
+                var results = await _aniListService.SearchMangaAsync(Title);
+                if (results == null || !results.Any())
+                {
+                    ErrorMessage = $"'{Title}' niet gevonden. Controleer de spelling of vul handmatig aan.";
+                    return;
+                }
+
+                var info = results.First();
+                if (string.IsNullOrEmpty(info.Title))
+                {
+                    ErrorMessage = $"Geen geldige gegevens gevonden voor '{Title}'.";
+                    return;
+                }
+
+                Title = info.Title;
+                Author = info.Author ?? "";
+                Type = string.IsNullOrWhiteSpace(info.Type) ? TypeOptions.First() : info.Type;
+                Status = string.IsNullOrWhiteSpace(info.PublicationStatus) ? StatusOptions.First() : MapStatusFromApi(info.PublicationStatus);
+                TotalVolumes = info.TotalVolumes > 0 ? info.TotalVolumes.ToString() : "0";
+                GenreList.Clear();
+                if (info.Genres != null)
+                    foreach (var g in info.Genres)
+                        AddGenre(g);
+
+                if (!string.IsNullOrEmpty(info.CoverUrl))
+                    await DownloadAndSaveCoverImage(info.CoverUrl);
+
+                OnPropertyChanged(null);
+            }
+            catch
+            {
+                ErrorMessage = "Er ging iets mis bij het zoeken. Probeer opnieuw.";
+            }
+        }
+
+        private async Task OnSelectImage()
+        {
+            ErrorMessage = string.Empty;
+
+            try
+            {
+                var fileResult = await FilePicker.Default.PickAsync(new PickOptions
+                {
+                    PickerTitle = "Selecteer een cover afbeelding",
+                    FileTypes = FilePickerFileType.Images
+                });
+
+                if (fileResult != null)
+                {
+                    var fileName = $"cover_{Guid.NewGuid()}{Path.GetExtension(fileResult.FileName)}";
+                    var localPath = Path.Combine(FileSystem.AppDataDirectory, "covers", fileName);
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(localPath)!);
+
+                    using var sourceStream = await fileResult.OpenReadAsync();
+                    using var targetStream = File.OpenWrite(localPath);
+                    await sourceStream.CopyToAsync(targetStream);
+
+                    CoverUrl = localPath;
+                    CoverImagePreview = localPath;
+                    if (_originalManga != null) _originalManga.CoverUrl = localPath;
+                }
+            }
+            catch
+            {
+                ErrorMessage = "Kon afbeelding niet selecteren. Probeer opnieuw.";
+            }
+        }
+
+        private async Task DownloadAndSaveCoverImage(string imageUrl)
+        {
+            try
+            {
+                using var httpClient = new HttpClient();
+                var imageBytes = await httpClient.GetByteArrayAsync(imageUrl);
+
+                var fileName = $"cover_{Guid.NewGuid()}.jpg";
+                var localPath = Path.Combine(FileSystem.AppDataDirectory, "covers", fileName);
+
+                Directory.CreateDirectory(Path.GetDirectoryName(localPath)!);
+                await File.WriteAllBytesAsync(localPath, imageBytes);
+
+                CoverUrl = localPath;
+                CoverImagePreview = localPath;
+                if (_originalManga != null) _originalManga.CoverUrl = localPath;
+            }
+            catch
+            {
+                CoverUrl = imageUrl;
+                CoverImagePreview = imageUrl;
+                if (_originalManga != null) _originalManga.CoverUrl = imageUrl;
+            }
+        }
+
+        private async Task SaveManga()
+        {
+            if (_originalManga == null)
+            {
+                ErrorMessage = "Er is geen manga om op te slaan.";
+                return;
+            }
+
+            _originalManga.OwnedVolumes = VolumeList.Concat(IrregularVolumes).Distinct().ToList();
+            _originalManga.Genres = GenreList.ToList();
+
+            try
+            {
+                await _collectionService.UpdateAsync(_originalManga);
+                await Shell.Current.GoToAsync("..");
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Kon niet opslaan: {ex.Message}";
+                await Application.Current.MainPage.DisplayAlert("Fout", ErrorMessage, "OK");
+            }
+        }
+
+        private static string MapStatusFromApi(string status) =>
+            status switch
+            {
+                "RELEASING" => "Lopend",
+                "FINISHED" => "Voltooid",
+                "HIATUS" => "Pauze",
+                "CANCELLED" => "Geannuleerd",
+                _ => "Lopend"
+            };
+
+        private static string MapStatusToApi(string status) =>
+            status switch
+            {
+                "Lopend" => "RELEASING",
+                "Voltooid" => "FINISHED",
+                "Pauze" => "HIATUS",
+                "Geannuleerd" => "CANCELLED",
+                _ => "RELEASING"
+            };
+
+        protected void OnPropertyChanged([CallerMemberName] string propertyName = null) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+}

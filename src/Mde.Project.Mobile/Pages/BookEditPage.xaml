@@ -1,0 +1,148 @@
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Mde.Project.Mobile.Pages.BookEditPage"
+    x:Name="RootPage"
+    Title="Bewerken"
+    BackgroundColor="#F6F6F6"
+    HideSoftInputOnTapped="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+            <Frame BorderColor="#E2E2E2" CornerRadius="13" BackgroundColor="White" Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Informatie" FontAttributes="Bold" FontSize="18"/>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Titel"/>
+                        <Entry Text="{Binding Title}" BackgroundColor="#F8F8F8"/>
+                    </VerticalStackLayout>
+                    <Button Text="AniList" Command="{Binding AniListFillCommand}" BackgroundColor="LightBlue" TextColor="White" Margin="0,5,0,0"/>
+                    <Button Text="Selecteer Afbeelding" Command="{Binding SelectImageCommand}" BackgroundColor="Orange" TextColor="White" Margin="0,0,0,6"/>
+                    <Image Source="{Binding CoverImagePreview}" HeightRequest="160" WidthRequest="120" Aspect="AspectFill" IsVisible="{Binding HasCoverImage}" Margin="0,0,0,5"/>
+                    <Label Text="{Binding ErrorMessage}" TextColor="Red" FontAttributes="Bold" IsVisible="{Binding HasError}" Margin="0,3,0,6" />
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Auteur"/>
+                        <Entry Text="{Binding Author}" BackgroundColor="#F8F8F8"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Type"/>
+                        <Picker ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding Type}" BackgroundColor="#F8F8F8"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Status"/>
+                        <Picker ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding Status}" BackgroundColor="#F8F8F8"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Genres"/>
+                        <HorizontalStackLayout Spacing="8">
+                            <Entry x:Name="GenreEntry" Placeholder="Genre toevoegen" BackgroundColor="#F8F8F8" WidthRequest="160"/>
+                            <Button Text="Toevoegen" Clicked="OnGenreAddClicked" BackgroundColor="DarkGreen" TextColor="White" WidthRequest="100"/>
+                        </HorizontalStackLayout>
+                        <CollectionView ItemsSource="{Binding GenreList}" ItemsLayout="HorizontalList" HeightRequest="40">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Frame Padding="4,0" Margin="0,0,6,0" BackgroundColor="#E5FFE5" HasShadow="False" CornerRadius="9">
+                                        <HorizontalStackLayout Spacing="2">
+                                            <Label Text="{Binding .}" FontSize="13" />
+                                            <Button Text="x"
+                                                Command="{Binding Source={x:Reference RootPage}, Path=BindingContext.RemoveGenreCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Padding="0"
+                                                BackgroundColor="Transparent"
+                                                FontSize="13"/>
+                                        </HorizontalStackLayout>
+                                    </Frame>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                        <Label Text="Klik op x om te verwijderen. Hoofdletters automatisch, geen dubbels." FontSize="11" TextColor="Gray"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Totaal Volumes (hele serie)"/>
+                        <Entry Text="{Binding TotalVolumes}" Keyboard="Numeric" BackgroundColor="#F8F8F8"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Beoordeling (1-5)"/>
+                        <Entry Text="{Binding Rating}" Keyboard="Numeric" BackgroundColor="#F8F8F8"/>
+                    </VerticalStackLayout>
+                    <HorizontalStackLayout Spacing="8">
+                        <CheckBox IsChecked="{Binding IsComplete}"/>
+                        <Label Text="Ik heb de complete serie in bezit" VerticalOptions="Center"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BorderColor="#E2E2E2" CornerRadius="13" BackgroundColor="White" Padding="16" Margin="0,10,0,0">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Volume Voortgang" FontAttributes="Bold" FontSize="18"/>
+                    <Label Text="Aantal in bezit:" FontAttributes="Bold"/>
+                    <Label Text="{Binding OwnedCount}" FontAttributes="Bold" TextColor="#23C16B"/>
+
+                    <HorizontalStackLayout Spacing="8" Margin="0,10,0,0">
+                        <Button Text="+" Clicked="OnAddPlusClicked" BackgroundColor="Green" TextColor="White" WidthRequest="40" HeightRequest="40"/>
+                    </HorizontalStackLayout>
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Alle volumes in bezit" FontSize="13"/>
+                        <CollectionView ItemsSource="{Binding AllVolumesList}" ItemsLayout="HorizontalList" HeightRequest="40">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Frame Padding="4,0" Margin="0,0,6,0" BackgroundColor="#F0F4FF" HasShadow="False" CornerRadius="9">
+                                        <HorizontalStackLayout Spacing="2">
+                                            <Label Text="{Binding .}" FontSize="13" />
+                                            <Button Text="x"
+                                                Command="{Binding Source={x:Reference RootPage}, Path=BindingContext.RemoveVolumeCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Padding="0"
+                                                BackgroundColor="Transparent"
+                                                FontSize="13"/>
+                                        </HorizontalStackLayout>
+                                    </Frame>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Entry x:Name="VolumeEntry" Placeholder="Volume verwijderen..." Keyboard="Numeric" Grid.Column="0" BackgroundColor="#F8F8F8"/>
+                        <Button Text="Verwijder" Clicked="OnVolumeDeleteClicked"
+                                Grid.Column="1"
+                                BackgroundColor="#EA4E41"
+                                TextColor="White"
+                                WidthRequest="90"/>
+                    </Grid>
+
+                    <HorizontalStackLayout Spacing="8" Margin="0,10,0,0">
+                        <Entry x:Name="IrregularVolumeEntry"
+                            Placeholder="Onregelm. volume toevoegen"
+                            Keyboard="Numeric"
+                            WidthRequest="150"
+                            BackgroundColor="#F8F8F8" />
+                        <Button Text="Toevoegen" Clicked="OnIrregularVolumeAddClicked"
+                                BackgroundColor="DodgerBlue"
+                                TextColor="White"
+                                WidthRequest="100" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BorderColor="#E2E2E2" CornerRadius="13" BackgroundColor="White" Padding="16" Margin="0,10,0,10">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Notities" FontAttributes="Bold" FontSize="18"/>
+                    <Editor Text="{Binding Notes}" HeightRequest="100" BackgroundColor="#F8F8F8" Placeholder="Voeg notities toe..."/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <HorizontalStackLayout Spacing="15" HorizontalOptions="Center" Margin="0,0,0,10">
+                <Button Text="Opslaan" Command="{Binding SaveCommand}" BackgroundColor="Green" TextColor="White" WidthRequest="115"/>
+                <Button Text="Annuleren" Command="{Binding CancelCommand}" BackgroundColor="Gray" TextColor="White" WidthRequest="115"/>
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
