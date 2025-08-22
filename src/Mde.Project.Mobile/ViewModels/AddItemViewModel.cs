@@ -122,6 +122,7 @@ namespace Mde.Project.Mobile.ViewModels
         public ICommand AniListFillCommand { get; }
         public ICommand SelectImageCommand { get; }
         public ICommand AddCommand { get; }
+        public ICommand CancelCommand { get; }
 
         public AddItemViewModel(IAniListService aniListService, ICollectionService collectionService)
         {
@@ -131,6 +132,7 @@ namespace Mde.Project.Mobile.ViewModels
             AniListFillCommand = new Command(async () => await OnAniListFill());
             SelectImageCommand = new Command(async () => await OnSelectImage());
             AddCommand = new Command(async () => await OnAdd());
+            CancelCommand = new Command(async () => await Shell.Current.GoToAsync("//MainPage"));
         }
 
         private async Task OnAniListFill()

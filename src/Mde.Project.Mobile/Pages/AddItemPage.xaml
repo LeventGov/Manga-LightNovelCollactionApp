@@ -91,8 +91,7 @@
 
             <Button
                 Text="Annuleren"
-                Command="{Binding Source={x:Static Shell.Current}, Path=GoToAsync}"
-                CommandParameter="//MainPage"
+                Command="{Binding CancelCommand}"
                 BackgroundColor="Gray"
                 TextColor="White" />
 
