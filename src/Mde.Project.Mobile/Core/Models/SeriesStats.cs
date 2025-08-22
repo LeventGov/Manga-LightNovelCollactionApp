@@ -21,6 +21,7 @@ namespace Mde.Project.Mobile.Core.Models
         public int StatusPauze { get; set; }
         public List<LargestSerie> LargestSeries { get; set; } = new();
         public List<Manga> RecentAdded { get; set; } = new();
+        public List<string> MostOwnedSeries { get; set; } = new();
 
         public class LargestSerie
         {
