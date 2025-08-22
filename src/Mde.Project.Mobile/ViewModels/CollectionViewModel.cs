@@ -79,7 +79,7 @@ namespace Mde.Project.Mobile.ViewModels
             });
             ToDetailsCommand = new Command<int>(async (id) =>
             {
-                await Shell.Current.GoToAsync($"//ItemDetailsPage?id={id}");
+                await Shell.Current.GoToAsync($"BookDetailPage?id={id}");
             });
         }
 

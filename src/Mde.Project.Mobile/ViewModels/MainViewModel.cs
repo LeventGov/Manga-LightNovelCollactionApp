@@ -52,8 +52,8 @@ namespace Mde.Project.Mobile.ViewModels
             ToAddCommand = new Command(async () => await Shell.Current.GoToAsync("//AddItemPage"));
             ToStatsCommand = new Command(async () => await Shell.Current.GoToAsync("//StatsPage"));
             ToImportExportCommand = new Command(async () => await Shell.Current.GoToAsync("//ImportExportPage"));
-            ToItemDetailsCommand = new Command<string>(async (id) =>
-                await Shell.Current.GoToAsync($"//ItemDetailsPage?id={id}"));
+            ToItemDetailsCommand = new Command<int>(async (id) =>
+                await Shell.Current.GoToAsync($"BookDetailPage?id={id}"));
             ToAllRecentCommand = new Command(async () => await Shell.Current.GoToAsync("//RecentPage"));
 
             RecentManga.CollectionChanged += (s, e) =>
