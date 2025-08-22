@@ -21,31 +21,30 @@ namespace Mde.Project.Mobile.Core.Services
                     var owned = m.OwnedVolumes?.Count ?? 0;
                     return m.TotalVolumes > 0 ? m.TotalVolumes - owned : 0;
                 }
-                // Ongoing of onbekend → altijd minstens 1 missing tonen
                 return (m.TotalVolumes == 0) ? 1 : Math.Max(1, m.TotalVolumes - (m.OwnedVolumes?.Count ?? 0));
             });
             int completeSeries = collection.Count(m => m.IsComplete);
             int mangaCount = collection.Count(m => m.Type == "Manga");
             int lightNovelCount = collection.Count(m => m.Type == "Light Novel");
+            int totalSeries = collection.Count;
 
-            int lopend = collection.Count(m => MapStatus(m.PublicationStatus) == "Lopend");
-            int voltooid = collection.Count(m => MapStatus(m.PublicationStatus) == "Voltooid");
-            int pauze = collection.Count(m => MapStatus(m.PublicationStatus) == "Pauze");
+            int statusVoltooid = collection.Count(m => IsFinished(m.PublicationStatus));
+            int statusLopend = collection.Count(m => !IsFinished(m.PublicationStatus));
 
             var ratings = collection.Select(m => m.Rating).Where(r => r > 0).ToList();
             double avgRating = ratings.Count > 0 ? ratings.Average() : 0;
 
-            double percentCompleted = totalVolumes > 0 ? (double)ownedVolumes / totalVolumes * 100 : 0;
+            double percentCompleted = (totalSeries > 0) ? (double)completeSeries / totalSeries * 100 : 0;
 
             var largest = collection
-                .OrderByDescending(m => m.TotalVolumes)
-                .Take(5)
-                .Select(m => new SeriesStats.LargestSerie
+                .GroupBy(m => m.Title)
+                .Select(g => new SeriesStats.LargestSerie
                 {
-                    Title = m.Title,
-                    Owned = m.OwnedVolumes?.Count ?? 0,
-                    Total = m.TotalVolumes
+                    Title = g.Key,
+                    Owned = g.Sum(x => x.OwnedVolumes?.Count ?? 0)
                 })
+                .OrderByDescending(x => x.Owned)
+                .Take(5)
                 .ToList();
 
             var recent = collection
@@ -53,24 +52,21 @@ namespace Mde.Project.Mobile.Core.Services
                 .Take(5)
                 .ToList();
 
-            var mostOwned = GetMostOwnedSeries(collection, 3);
-
             return new SeriesStats
             {
                 MangaCount = mangaCount,
                 LightNovelCount = lightNovelCount,
                 CompletedSeries = completeSeries,
+                TotalSeries = totalSeries,
                 TotalVolumes = totalVolumes,
                 OwnedVolumes = ownedVolumes,
                 MissingVolumes = missingVolumes,
                 PercentCompleted = percentCompleted,
                 AverageRating = avgRating,
-                StatusLopend = lopend,
-                StatusVoltooid = voltooid,
-                StatusPauze = pauze,
+                StatusLopend = statusLopend,
+                StatusVoltooid = statusVoltooid,
                 LargestSeries = largest,
-                RecentAdded = recent,
-                MostOwnedSeries = mostOwned
+                RecentAdded = recent
             };
         }
 
@@ -93,18 +89,5 @@ namespace Mde.Project.Mobile.Core.Services
 
         private static bool IsFinished(string status) =>
             status == "FINISHED" || status == "Voltooid";
-
-        private static string MapStatus(string status) =>
-            status switch
-            {
-                "RELEASING" => "Lopend",
-                "NOT_YET_RELEASED" => "Lopend",
-                "FINISHED" => "Voltooid",
-                "CANCELLED" => "Geannuleerd",
-                "HIATUS" => "Pauze",
-                "Lopend" => "Lopend",
-                "Voltooid" => "Voltooid",
-                _ => "Onbekend"
-            };
     }
 }

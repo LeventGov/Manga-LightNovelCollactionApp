@@ -11,6 +11,7 @@ namespace Mde.Project.Mobile.Core.Models
         public int MangaCount { get; set; }
         public int LightNovelCount { get; set; }
         public int CompletedSeries { get; set; }
+        public int TotalSeries { get; set; }
         public int TotalVolumes { get; set; }
         public int OwnedVolumes { get; set; }
         public int MissingVolumes { get; set; }
@@ -27,8 +28,7 @@ namespace Mde.Project.Mobile.Core.Models
         {
             public string Title { get; set; }
             public int Owned { get; set; }
-            public int Total { get; set; }
-            public string OwnedDisplay => $"{Owned}/{Total} volumes";
+            public string OwnedDisplay => $"{Owned} volumes";
         }
     }
 }
