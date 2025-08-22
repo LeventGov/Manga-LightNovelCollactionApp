@@ -1,0 +1,73 @@
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Mde.Project.Mobile.Pages.BookDetailPage"
+    Title="Details"
+    BackgroundColor="#F6F6F6">
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="20">
+            <Frame HasShadow="False" BorderColor="#E2E2E2" CornerRadius="13" BackgroundColor="White">
+                <VerticalStackLayout Spacing="8" Padding="14">
+                    <Label Text="Informatie" FontAttributes="Bold" FontSize="16" Margin="0,0,0,5"/>
+                    <VerticalStackLayout Spacing="4">
+                        <HorizontalStackLayout>
+                            <Label Text="Titel:" FontAttributes="Bold" WidthRequest="110"/>
+                            <Label Text="{Binding Manga.Title}" FontAttributes="Bold" LineBreakMode="WordWrap" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label Text="Auteur:" WidthRequest="110"/>
+                            <Label Text="{Binding Manga.Author}" LineBreakMode="WordWrap" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label Text="Type:" WidthRequest="110"/>
+                            <Label Text="{Binding Manga.Type}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label Text="Status:" WidthRequest="110"/>
+                            <Label Text="{Binding StatusDisplay}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label Text="Totaal Volumes:" WidthRequest="110"/>
+                            <Label Text="{Binding Manga.TotalVolumes}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label Text="Beoordeling:" WidthRequest="110"/>
+                            <Label Text="{Binding Manga.Rating, StringFormat='{0}/5'}"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+
+            <Frame HasShadow="False" BorderColor="#E2E2E2" CornerRadius="13" BackgroundColor="White">
+                <VerticalStackLayout Spacing="8" Padding="14">
+                    <Label Text="Volume Voortgang" FontAttributes="Bold" FontSize="16" Margin="0,0,0,7"/>
+                    <HorizontalStackLayout>
+                        <Label Text="{Binding VolumeProgressDisplay}" FontAttributes="Bold"/>
+                        <Label Text="{Binding ProgressPercentage}" FontSize="11" TextColor="Gray"/>
+                    </HorizontalStackLayout>
+                    <ProgressBar Progress="{Binding Progress}" HeightRequest="7" Margin="0,2"/>
+                    <StackLayout>
+                        <Label Text="Volumes in bezit:" TextColor="Green" FontAttributes="Bold" FontSize="12"/>
+                        <Label Text="{Binding OwnedVolumesDisplay}" FontSize="12"/>
+                        <Label Text="{Binding DuplicatesDisplay}" FontSize="12" TextColor="Gray" IsVisible="{Binding DuplicatesDisplay, Converter={StaticResource StringNotEmptyConverter}}"/>
+                        <Label Text="Missende volumes:" FontAttributes="Bold" FontSize="12" TextColor="Red" Margin="0,6,0,0"/>
+                        <Label Text="{Binding MissingVolumesDisplay}" FontSize="12" />
+                    </StackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BorderColor="#E2E2E2" CornerRadius="13" BackgroundColor="White">
+                <VerticalStackLayout Padding="14">
+                    <Label Text="Notities" FontAttributes="Bold" FontSize="16" />
+                    <Label Text="{Binding NotesDisplay}" FontSize="13"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <HorizontalStackLayout Spacing="15" HorizontalOptions="Center">
+                <Button Text="Bewerken" Command="{Binding EditCommand}" BackgroundColor="#4388F6" TextColor="White" WidthRequest="115"/>
+                <Button Text="Verwijderen" Command="{Binding DeleteCommand}" BackgroundColor="Red" TextColor="White" WidthRequest="115"/>
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

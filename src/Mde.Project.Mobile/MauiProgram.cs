@@ -42,6 +42,8 @@ namespace Mde.Project.Mobile
             builder.Services.AddTransient<AddItemViewModel>();
             builder.Services.AddTransient<CollectionViewModel>();
             builder.Services.AddTransient<StatsViewModel>();
+            builder.Services.AddTransient<BookDetailViewModel>();
+            builder.Services.AddTransient<BookEditViewModel>();
 
             builder.Services.AddTransient<Mde.Project.Mobile.Pages.MainPage>();
             builder.Services.AddTransient<LoginPage>();
@@ -49,6 +51,8 @@ namespace Mde.Project.Mobile
             builder.Services.AddTransient<AddItemPage>();
             builder.Services.AddTransient<CollectionPage>();
             builder.Services.AddTransient<StatsPage>();
+            builder.Services.AddTransient<BookDetailPage>();
+            builder.Services.AddTransient<BookEditPage>();
 
             return builder.Build();
         }

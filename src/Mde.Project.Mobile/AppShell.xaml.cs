@@ -12,6 +12,8 @@ namespace Mde.Project.Mobile
         public AppShell(IServiceProvider services)
         {
             InitializeComponent();
+            Routing.RegisterRoute("BookDetailPage", typeof(Mde.Project.Mobile.Pages.BookDetailPage));
+            Routing.RegisterRoute("BookEditPage", typeof(Mde.Project.Mobile.Pages.BookEditPage));
             _services = services;
             _authService = services.GetRequiredService<IFirebaseAuthService>();
 
