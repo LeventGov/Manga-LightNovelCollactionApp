@@ -1,0 +1,107 @@
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Mde.Project.Mobile.Pages.StatsPage"
+    Title="Collectie Statistieken"
+    BackgroundColor="#F6F6F6">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="18">
+
+            <Grid ColumnDefinitions="*,*,*" Padding="0,10">
+                <Frame HasShadow="False" BorderColor="#E2E2E2" CornerRadius="15" BackgroundColor="White" Padding="16" Grid.Column="0">
+                    <VerticalStackLayout HorizontalOptions="Center">
+                        <Label Text="📚" FontSize="32"/>
+                        <Label Text="{Binding Stats.MangaCount}" FontSize="20" FontAttributes="Bold" HorizontalOptions="Center"/>
+                        <Label Text="Manga" FontSize="13" TextColor="Gray"/>
+                    </VerticalStackLayout>
+                </Frame>
+                <Frame HasShadow="False" BorderColor="#E2E2E2" CornerRadius="15" BackgroundColor="White" Padding="16" Grid.Column="1">
+                    <VerticalStackLayout HorizontalOptions="Center">
+                        <Label Text="💡" FontSize="32"/>
+                        <Label Text="{Binding Stats.LightNovelCount}" FontSize="20" FontAttributes="Bold" HorizontalOptions="Center"/>
+                        <Label Text="Light Novels" FontSize="13" TextColor="Gray"/>
+                    </VerticalStackLayout>
+                </Frame>
+                <Frame HasShadow="False" BorderColor="#E2E2E2" CornerRadius="15" BackgroundColor="White" Padding="16" Grid.Column="2">
+                    <VerticalStackLayout HorizontalOptions="Center">
+                        <Label Text="⭐" FontSize="32"/>
+                        <Label Text="{Binding Stats.AverageRating, StringFormat='{0:F1}'}" FontSize="20" FontAttributes="Bold" HorizontalOptions="Center"/>
+                        <Label Text="Gem. Rating" FontSize="13" TextColor="Gray"/>
+                    </VerticalStackLayout>
+                </Frame>
+            </Grid>
+
+            <Frame BorderColor="#E2E2E2" CornerRadius="18" BackgroundColor="White" Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Volume Statistieken" FontAttributes="Bold" FontSize="18"/>
+                    <HorizontalStackLayout>
+                        <Label Text="Totaal Volumes:"/>
+                        <Label Text="{Binding Stats.TotalVolumes}" FontAttributes="Bold" Margin="6,0,0,0"/>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout>
+                        <Label Text="Volumes in Bezit:"/>
+                        <Label Text="{Binding Stats.OwnedVolumes}" FontAttributes="Bold" Margin="6,0,0,0"/>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout>
+                        <Label Text="Missende Volumes:"/>
+                        <Label Text="{Binding Stats.MissingVolumes, StringFormat='~{0}'}" TextColor="Red" FontAttributes="Bold" Margin="6,0,0,0"/>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout>
+                        <Label Text="Complete Series:"/>
+                        <Label Text="{Binding Stats.CompletedSeries}" TextColor="Green" FontAttributes="Bold" Margin="6,0,0,0"/>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout>
+                        <Label Text="Compleet (%):"/>
+                        <Label Text="{Binding Stats.PercentCompleted, StringFormat='{0:F1}%'}" FontAttributes="Bold" Margin="6,0,0,0"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BorderColor="#E2E2E2" CornerRadius="18" BackgroundColor="White" Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Status Verdeling" FontAttributes="Bold" FontSize="18"/>
+                    <HorizontalStackLayout>
+                        <Label Text="Lopend:" FontAttributes="Bold"/>
+                        <Label Text="{Binding Stats.StatusLopend}" TextColor="#2671EC" FontAttributes="Bold" Margin="6,0,0,0"/>
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout>
+                        <Label Text="Voltooid:" FontAttributes="Bold"/>
+                        <Label Text="{Binding Stats.StatusVoltooid}" TextColor="Green" FontAttributes="Bold" Margin="6,0,0,0"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BorderColor="#E2E2E2" CornerRadius="18" BackgroundColor="White" Padding="16">
+                <VerticalStackLayout>
+                    <Label Text="Recent Toegevoegd" FontAttributes="Bold" FontSize="18"/>
+                    <CollectionView ItemsSource="{Binding Stats.RecentAdded}" SelectionMode="None" Margin="0,8,0,0">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="Auto,*,Auto" Padding="0,2" Margin="0,0,0,7">
+                                    <Image Source="{Binding CoverUrl}" HeightRequest="32" WidthRequest="22"/>
+                                    <Label Grid.Column="1" FontAttributes="Bold" VerticalOptions="Center" Text="{Binding Title}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BorderColor="#E2E2E2" CornerRadius="18" BackgroundColor="White" Padding="16">
+                <VerticalStackLayout>
+                    <Label Text="Grootste Series" FontAttributes="Bold" FontSize="18"/>
+                    <CollectionView ItemsSource="{Binding Stats.LargestSeries}" SelectionMode="None" Margin="0,8,0,0">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto" Padding="0,2" Margin="0,0,0,7">
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="15"/>
+                                    <Label Grid.Column="1" Text="{Binding OwnedDisplay}" FontSize="13" TextColor="Gray"/>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Frame>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

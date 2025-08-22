@@ -4,10 +4,10 @@ namespace Mde.Project.Mobile.Pages;
 
 public partial class CollectionPage : ContentPage
 {
-    public CollectionPage(CollectionViewModel viewModel)
+    public CollectionPage(CollectionViewModel vm)
     {
         InitializeComponent();
-        BindingContext = viewModel;
+        BindingContext = vm;
     }
 
     protected override async void OnAppearing()
