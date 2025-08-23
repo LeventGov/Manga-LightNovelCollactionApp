@@ -29,102 +29,39 @@ namespace Mde.Project.Mobile.ViewModels
         private int _totalVolumes;
         private int _rating;
         private bool _isComplete;
+        private string _description = string.Empty;
+
+        public ObservableCollection<string> TypeOptions { get; } =
+            new() { "Manga", "Light Novel" };
+
+        public ObservableCollection<string> StatusOptions { get; } =
+            new() { "Lopend", "Voltooid", "Pauze", "Geannuleerd" };
+
+        public string Title { get => _title; set => SetProperty(ref _title, value); }
+        public string Type { get => _type; set => SetProperty(ref _type, value); }
+        public string Author { get => _author; set => SetProperty(ref _author, value); }
+        public string PublicationStatus { get => _publicationStatus; set => SetProperty(ref _publicationStatus, value); }
+        public string CoverUrl { get => _coverUrl; set => SetProperty(ref _coverUrl, value); }
+        public string CoverImagePreview { get => _coverImagePreview; set { SetProperty(ref _coverImagePreview, value); OnPropertyChanged(nameof(HasCoverImage)); } }
+        public string OwnedVolumesString { get => _ownedVolumesString; set => SetProperty(ref _ownedVolumesString, value); }
+        public string Notes { get => _notes; set => SetProperty(ref _notes, value); }
+        public string ErrorMessage { get => _errorMessage; set { SetProperty(ref _errorMessage, value); OnPropertyChanged(nameof(HasError)); } }
+        public int TotalVolumes { get => _totalVolumes; set => SetProperty(ref _totalVolumes, value); }
+        public int Rating { get => _rating; set => SetProperty(ref _rating, value); }
+        public bool IsComplete { get => _isComplete; set => SetProperty(ref _isComplete, value); }
+        public string Description { get => _description; set => SetProperty(ref _description, value); }
 
         public bool HasCoverImage => !string.IsNullOrEmpty(CoverImagePreview);
         public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
-
-        public ObservableCollection<string> TypeOptions { get; } = new()
-        {
-            "Manga",
-            "Light Novel"
-        };
-
-        public string Title
-        {
-            get => _title;
-            set => SetProperty(ref _title, value);
-        }
-
-        public string Type
-        {
-            get => _type;
-            set => SetProperty(ref _type, value);
-        }
-
-        public string Author
-        {
-            get => _author;
-            set => SetProperty(ref _author, value);
-        }
-
-        public string PublicationStatus
-        {
-            get => _publicationStatus;
-            set => SetProperty(ref _publicationStatus, value);
-        }
-
-        public string CoverUrl
-        {
-            get => _coverUrl;
-            set => SetProperty(ref _coverUrl, value);
-        }
-
-        public string CoverImagePreview
-        {
-            get => _coverImagePreview;
-            set
-            {
-                SetProperty(ref _coverImagePreview, value);
-                OnPropertyChanged(nameof(HasCoverImage));
-            }
-        }
-
-        public string OwnedVolumesString
-        {
-            get => _ownedVolumesString;
-            set => SetProperty(ref _ownedVolumesString, value);
-        }
-
-        public int TotalVolumes
-        {
-            get => _totalVolumes;
-            set => SetProperty(ref _totalVolumes, value);
-        }
-
-        public int Rating
-        {
-            get => _rating;
-            set => SetProperty(ref _rating, value);
-        }
-
-        public bool IsComplete
-        {
-            get => _isComplete;
-            set => SetProperty(ref _isComplete, value);
-        }
-
-        public string Notes
-        {
-            get => _notes;
-            set => SetProperty(ref _notes, value);
-        }
-
-        public string ErrorMessage
-        {
-            get => _errorMessage;
-            set
-            {
-                SetProperty(ref _errorMessage, value);
-                OnPropertyChanged(nameof(HasError));
-            }
-        }
 
         public ICommand AniListFillCommand { get; }
         public ICommand SelectImageCommand { get; }
         public ICommand AddCommand { get; }
         public ICommand CancelCommand { get; }
 
-        public AddItemViewModel(IAniListService aniListService, ICollectionService collectionService)
+        public AddItemViewModel(
+            IAniListService aniListService,
+            ICollectionService collectionService)
         {
             _aniListService = aniListService;
             _collectionService = collectionService;
@@ -132,7 +69,8 @@ namespace Mde.Project.Mobile.ViewModels
             AniListFillCommand = new Command(async () => await OnAniListFill());
             SelectImageCommand = new Command(async () => await OnSelectImage());
             AddCommand = new Command(async () => await OnAdd());
-            CancelCommand = new Command(async () => await Shell.Current.GoToAsync("//MainPage"));
+            CancelCommand = new Command(async () =>
+                await Shell.Current.GoToAsync("//MainPage"));
         }
 
         private async Task OnAniListFill()
@@ -141,7 +79,7 @@ namespace Mde.Project.Mobile.ViewModels
 
             if (string.IsNullOrWhiteSpace(Title))
             {
-                ErrorMessage = "Voer eerst een titel in om te zoeken.";
+                ErrorMessage = "Voer eerst een titel in.";
                 return;
             }
 
@@ -149,66 +87,61 @@ namespace Mde.Project.Mobile.ViewModels
             {
                 var results = await _aniListService.SearchMangaAsync(Title);
 
-                if (results == null || !results.Any())
+                if (results == null || results.Count == 0)
                 {
-                    ErrorMessage = $"'{Title}' niet gevonden. Controleer de spelling of voeg handmatig toe.";
+                    ErrorMessage = $"'{Title}' niet gevonden.";
                     return;
                 }
 
                 var info = results.First();
 
-                if (string.IsNullOrEmpty(info.Title))
-                {
-                    ErrorMessage = $"Geen geldige gegevens gevonden voor '{Title}'. Voeg handmatig toe.";
-                    return;
-                }
-
-                Title = info.Title;
-
-                if (!string.IsNullOrEmpty(info.Author))
-                    Author = info.Author;
-
-                if (!string.IsNullOrEmpty(info.Type))
-                    Type = info.Type;
-
-                if (!string.IsNullOrEmpty(info.PublicationStatus))
-                    PublicationStatus = info.PublicationStatus;
-
-                if (info.TotalVolumes > 0)
-                    TotalVolumes = info.TotalVolumes;
-
-                if (!string.IsNullOrEmpty(info.CoverUrl))
-                {
-                    await DownloadAndSaveCoverImage(info.CoverUrl);
-                }
+                Title = info.Title ?? "";
+                Author = info.Author ?? "";
+                Type = info.Type ?? "Manga";
+                PublicationStatus = info.PublicationStatus ?? "";
+                Description = CleanDescription(info.Description);
+                if (!string.IsNullOrWhiteSpace(info.CoverUrl) && string.IsNullOrWhiteSpace(CoverUrl))
+                    await DownloadCoverAsync(info.CoverUrl);
             }
             catch
             {
-                ErrorMessage = "Er ging iets mis bij het zoeken. Probeer opnieuw of voeg handmatig toe.";
+                ErrorMessage = "Fout bij ophalen gegevens.";
             }
         }
 
-        private async Task DownloadAndSaveCoverImage(string imageUrl)
+        private string CleanDescription(string raw)
+        {
+            if (string.IsNullOrEmpty(raw))
+                return "";
+
+            return raw.Replace("<br>", "\n")
+                      .Replace("<br/>", "\n")
+                      .Replace("<br />", "\n")
+                      .Replace("&nbsp;", " ")
+                      .Replace("&quot;", "\"")
+                      .Replace("&amp;", "&")
+                      .Replace("<i>", "")
+                      .Replace("</i>", "")
+                      .Trim();
+        }
+
+        private async Task DownloadCoverAsync(string url)
         {
             try
             {
                 using var httpClient = new HttpClient();
-                var imageBytes = await httpClient.GetByteArrayAsync(imageUrl);
-
-                var fileName = $"cover_{Guid.NewGuid()}.jpg";
-                var localPath = System.IO.Path.Combine(FileSystem.AppDataDirectory, "covers", fileName);
-
-                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(localPath)!);
-
-                await System.IO.File.WriteAllBytesAsync(localPath, imageBytes);
-
-                CoverUrl = localPath;
-                CoverImagePreview = localPath;
+                var bytes = await httpClient.GetByteArrayAsync(url);
+                var filename = $"cover_{Guid.NewGuid()}.jpg";
+                var path = Path.Combine(FileSystem.Current.AppDataDirectory, "covers", filename);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                await File.WriteAllBytesAsync(path, bytes);
+                CoverUrl = path;
+                CoverImagePreview = path;
             }
             catch
             {
-                CoverUrl = imageUrl;
-                CoverImagePreview = imageUrl;
+                CoverUrl = url;
+                CoverImagePreview = url;
             }
         }
 
@@ -218,30 +151,29 @@ namespace Mde.Project.Mobile.ViewModels
 
             try
             {
-                var fileResult = await FilePicker.Default.PickAsync(new PickOptions
+                var result = await FilePicker.Default.PickAsync(
+                    new PickOptions
+                    {
+                        PickerTitle = "Selecteer afbeelding",
+                        FileTypes = FilePickerFileType.Images
+                    });
+
+                if (result != null)
                 {
-                    PickerTitle = "Selecteer een cover afbeelding",
-                    FileTypes = FilePickerFileType.Images
-                });
+                    var filename = $"cover_{Guid.NewGuid()}{Path.GetExtension(result.FileName)}";
+                    var path = Path.Combine(FileSystem.Current.AppDataDirectory, "covers", filename);
+                    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                    using var src = await result.OpenReadAsync();
+                    using var dest = File.OpenWrite(path);
+                    await src.CopyToAsync(dest);
 
-                if (fileResult != null)
-                {
-                    var fileName = $"cover_{Guid.NewGuid()}{System.IO.Path.GetExtension(fileResult.FileName)}";
-                    var localPath = System.IO.Path.Combine(FileSystem.AppDataDirectory, "covers", fileName);
-
-                    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(localPath)!);
-
-                    using var sourceStream = await fileResult.OpenReadAsync();
-                    using var targetStream = System.IO.File.OpenWrite(localPath);
-                    await sourceStream.CopyToAsync(targetStream);
-
-                    CoverUrl = localPath;
-                    CoverImagePreview = localPath;
+                    CoverUrl = path;
+                    CoverImagePreview = path;
                 }
             }
             catch
             {
-                ErrorMessage = "Kon afbeelding niet selecteren. Probeer opnieuw.";
+                ErrorMessage = "Kon afbeelding niet selecteren.";
             }
         }
 
@@ -251,7 +183,19 @@ namespace Mde.Project.Mobile.ViewModels
 
             if (string.IsNullOrWhiteSpace(Title))
             {
-                ErrorMessage = "Titel is verplicht!";
+                ErrorMessage = "Titel is verplicht.";
+                return;
+            }
+
+            if (TotalVolumes <= 0)
+            {
+                ErrorMessage = "Vul een geldige waarde in voor totaal volumes.";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(OwnedVolumesString))
+            {
+                ErrorMessage = "Vul minstens één volume in.";
                 return;
             }
 
@@ -262,22 +206,25 @@ namespace Mde.Project.Mobile.ViewModels
                     Title = Title,
                     Type = Type,
                     Author = Author,
-                    TotalVolumes = TotalVolumes,
                     PublicationStatus = PublicationStatus,
+                    TotalVolumes = TotalVolumes,
                     Rating = Rating,
                     CoverUrl = CoverUrl,
                     OwnedVolumes = ParseOwnedVolumes(),
                     IsComplete = IsComplete,
-                    Notes = Notes
+                    Notes = Notes,
+                    Description = Description
                 };
 
                 await _collectionService.AddAsync(manga);
+
+                Reset();
 
                 await Shell.Current.GoToAsync("//MainPage");
             }
             catch
             {
-                ErrorMessage = "Kon item niet toevoegen aan collectie. Probeer opnieuw.";
+                ErrorMessage = "Kon niet toevoegen.";
             }
         }
 
@@ -286,28 +233,45 @@ namespace Mde.Project.Mobile.ViewModels
             if (string.IsNullOrWhiteSpace(OwnedVolumesString))
                 return new List<int>();
 
-            return OwnedVolumesString
-                .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(x => int.TryParse(x.Trim(), out var i) ? i : (int?)null)
-                .Where(x => x.HasValue)
-                .Select(x => x.Value)
-                .ToList();
+            return OwnedVolumesString.Split(',', StringSplitOptions.RemoveEmptyEntries)
+               .Select(s => int.TryParse(s.Trim(), out int val) ? val : -1)
+               .Where(x => x > 0)
+               .Distinct()
+               .ToList();
+        }
+
+        public void Reset()
+        {
+            Title = string.Empty;
+            Type = "Manga";
+            Author = string.Empty;
+            PublicationStatus = string.Empty;
+            TotalVolumes = 0;
+            Rating = 0;
+            CoverUrl = string.Empty;
+            CoverImagePreview = string.Empty;
+            OwnedVolumesString = string.Empty;
+            Notes = string.Empty;
+            Description = string.Empty;
+            IsComplete = false;
+            ErrorMessage = string.Empty;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        protected void SetProperty<T>(ref T backingStore, T value, [System.Runtime.CompilerServices.CallerMemberName] string propertyName = "")
+        protected void SetProperty<T>(ref T backingStore, T value, [CallerMemberName] string? propertyName = null)
         {
             if (EqualityComparer<T>.Default.Equals(backingStore, value))
                 return;
 
             backingStore = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            OnPropertyChanged(propertyName);
         }
 
-        protected void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string propertyName = "")
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
+
 }

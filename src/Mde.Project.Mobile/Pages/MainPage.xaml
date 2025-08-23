@@ -1,59 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:Mde.Project.Mobile.Pages"
     x:Class="Mde.Project.Mobile.Pages.MainPage"
     Title="Mijn Collectie"
     Shell.TabBarIsVisible="False"
-    BackgroundColor="#F0F0F0">
+    BackgroundColor="{AppThemeBinding Light=#F0F0F0, Dark=#121212}">
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="20">
 
-            <Label Text="Mijn Collectie" FontSize="26" FontAttributes="Bold" HorizontalOptions="Center" />
+            <Label Text="Mijn Collectie" FontSize="26" FontAttributes="Bold" HorizontalOptions="Center"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
             <Grid ColumnDefinitions="*,*" Padding="6,0" ColumnSpacing="14">
-                <Frame HasShadow="False" BorderColor="#E2E2E2" CornerRadius="15" BackgroundColor="White" Padding="16" Grid.Column="0">
+                <Frame HasShadow="False" BorderColor="{AppThemeBinding Light=#E2E2E2, Dark=#2c2c2c}"
+                       CornerRadius="15" BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}"
+                       Padding="16" Grid.Column="0">
                     <VerticalStackLayout>
-                        <Label Text="{Binding MangaCount}" FontSize="22" FontAttributes="Bold" />
-                        <Label Text="Manga" FontSize="13" TextColor="Gray" />
+                        <Label Text="{Binding MangaCount}" FontSize="22" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        <Label Text="Manga" FontSize="13"
+                               TextColor="{AppThemeBinding Light=DimGray, Dark=LightGray}" />
                     </VerticalStackLayout>
                 </Frame>
-                <Frame HasShadow="False" BorderColor="#E2E2E2" CornerRadius="15" BackgroundColor="White" Padding="16" Grid.Column="1">
+                <Frame HasShadow="False" BorderColor="{AppThemeBinding Light=#E2E2E2, Dark=#2c2c2c}"
+                       CornerRadius="15" BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}"
+                       Padding="16" Grid.Column="1">
                     <VerticalStackLayout>
-                        <Label Text="{Binding LightNovelCount}" FontSize="22" FontAttributes="Bold" />
-                        <Label Text="Light Novels" FontSize="13" TextColor="Gray" />
+                        <Label Text="{Binding LightNovelCount}" FontSize="22" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        <Label Text="Light Novels" FontSize="13"
+                               TextColor="{AppThemeBinding Light=DimGray, Dark=LightGray}" />
                     </VerticalStackLayout>
                 </Frame>
             </Grid>
 
-            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="14" Margin="0,0,0,20">
-                <Button Text="Collectie" Command="{Binding ToCollectionCommand}" BackgroundColor="#4388F6" TextColor="White" FontAttributes="Bold" Grid.Row="0" Grid.Column="0" />
-                <Button Text="Toevoegen" Command="{Binding ToAddCommand}" BackgroundColor="#23C16B" TextColor="White" FontAttributes="Bold" Grid.Row="0" Grid.Column="1" />
-                <Button Text="Statistieken" Command="{Binding ToStatsCommand}" BackgroundColor="#8E53FD" TextColor="White" FontAttributes="Bold" Grid.Row="1" Grid.Column="0" />
-                <Button Text="Import/Export" Command="{Binding ToImportExportCommand}" BackgroundColor="#FF822A" TextColor="White" FontAttributes="Bold" Grid.Row="1" Grid.Column="1" />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="14"
+                  Margin="0,0,0,20">
+                <Button Text="Collectie" Command="{Binding ToCollectionCommand}" BackgroundColor="#4388F6"
+                        TextColor="White" FontAttributes="Bold" Grid.Row="0" Grid.Column="0" />
+                <Button Text="Toevoegen" Command="{Binding ToAddCommand}" BackgroundColor="#23C16B"
+                        TextColor="White" FontAttributes="Bold" Grid.Row="0" Grid.Column="1" />
+                <Button Text="Statistieken" Command="{Binding ToStatsCommand}" BackgroundColor="#8E53FD"
+                        TextColor="White" FontAttributes="Bold" Grid.Row="1" Grid.Column="0" />
+                <Button Text="Import/Export" Command="{Binding ToImportExportCommand}" BackgroundColor="#FF822A"
+                        TextColor="White" FontAttributes="Bold" Grid.Row="1" Grid.Column="1" />
             </Grid>
 
-            <Grid ColumnDefinitions="*,Auto" Padding="2,22,2,0">
-                <Label Text="Recent toegevoegd" FontAttributes="Bold" FontSize="18" VerticalOptions="Center" />
-                <Button Text="Alle bekijken" Command="{Binding ToAllRecentCommand}" FontSize="14" BackgroundColor="Transparent" TextColor="#0077ff" MinimumWidthRequest="100" Grid.Column="1" />
+            <Grid ColumnDefinitions="*,Auto" Padding="2,22,0,0" Margin="0,0,0,10">
+                <Label Text="Recent toegevoegd" FontAttributes="Bold" FontSize="18" VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                <Button Text="Alle bekijken" Command="{Binding ToAllRecentCommand}" FontSize="14"
+                        BackgroundColor="Transparent" TextColor="#007AFF" MinimumWidthRequest="100"
+                        Grid.Column="1" />
             </Grid>
 
-            <Label Text="Er zijn nog geen recente activiteiten." FontSize="15" TextColor="Gray" HorizontalOptions="Center" IsVisible="{Binding IsRecentEmpty}" />
+            <Label Text="Er zijn geen activiteiten"
+                   FontSize="15"
+                   TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}"
+                   HorizontalOptions="Center"
+                   IsVisible="{Binding IsRecentEmpty}" />
 
-            <CollectionView ItemsSource="{Binding RecentManga}" IsVisible="{Binding IsRecentNotEmpty}" Margin="0,10,0,0">
+            <CollectionView ItemsSource="{Binding RecentManga}" IsVisible="{Binding IsRecentNotEmpty}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <Frame CornerRadius="8" Padding="8" Margin="0,0,0,12" BackgroundColor="White">
-                            <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto" >
+                        <Frame BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}"
+                               Padding="8" CornerRadius="8" Margin="0,0,0,12">
+                            <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto">
                                 <Image Source="{Binding CoverUrl}" WidthRequest="44" HeightRequest="60" Aspect="Fill" Grid.RowSpan="2" />
-                                <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="16" Grid.Column="1" VerticalOptions="Center" Margin="12,0,0,0" />
-                                <Label Text="{Binding Description}" FontSize="13" Grid.Column="1" Grid.Row="1" VerticalOptions="Center" Margin="12,0,0,0" TextColor="DarkGray" />
+                                <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="16"
+                                       Margin="12,0,0,0" Grid.Column="1"
+                                       TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                                <Label Text="{Binding Description}" FontSize="13" Margin="12,0,0,0"
+                                       Grid.Column="1" Grid.Row="1" TextColor="{AppThemeBinding Light=DimGray, Dark=LightGray}"
+                                       MaxLines="2" LineBreakMode="TailTruncation" />
                             </Grid>
                             <Frame.GestureRecognizers>
-                                <TapGestureRecognizer 
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToItemDetailsCommand}" 
-                                    CommandParameter="{Binding Id}" />
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToItemDetailsCommand}"
+                                                      CommandParameter="{Binding Id}" />
                             </Frame.GestureRecognizers>
                         </Frame>
                     </DataTemplate>

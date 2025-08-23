@@ -1,115 +1,105 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
-    x:Class="Mde.Project.Mobile.Pages.AddItemPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Item Toevoegen">
+    x:Class="Mde.Project.Mobile.Pages.AddItemPage"
+    Title="Item Toevoegen"
+    BackgroundColor="{AppThemeBinding Light=#F0F0F0, Dark=#121212}">
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="16">
 
-            <Label Text="Titel *" FontAttributes="Bold" />
-            <Entry Text="{Binding Title}" Placeholder="Bijv. One Piece" />
+            <Label Text="Titel *" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Entry Text="{Binding Title}" Placeholder="Bijv. One Piece"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
-            <Button
-                Text="AniList"
-                Command="{Binding AniListFillCommand}"
-                BackgroundColor="LightBlue"
-                TextColor="White" />
-            <Label
-                Text="Gebruik de AniList knop om automatisch informatie in te vullen"
-                FontSize="12"
-                TextColor="Gray" />
+            <Label Text="Totaal Volumes (verplicht)" FontSize="12"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Entry Text="{Binding TotalVolumes}" Keyboard="Numeric" Placeholder="108"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
-            <Label Text="Type" FontAttributes="Bold" />
-            <Picker
-                ItemsSource="{Binding TypeOptions}"
-                SelectedItem="{Binding Type}"
-                Title="Selecteer type" />
+            <Button Text="AniList" Command="{Binding AniListFillCommand}"
+                    BackgroundColor="{AppThemeBinding Light=LightBlue, Dark=#3b82f6}"
+                    TextColor="White" />
+            <Label Text="Gebruik de AniList knop om automatisch informatie in te vullen"
+                   FontSize="12"
+                   TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
 
-            <Label Text="Auteur" FontAttributes="Bold" />
-            <Entry Text="{Binding Author}" Placeholder="Bijv. Eiichiro Oda" />
+            <Label Text="Type" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Picker ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding Type}"
+                    Title="Selecteer type"
+                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
-            <Label Text="Totaal Volumes" FontAttributes="Bold" />
-            <Entry
-                Text="{Binding TotalVolumes}"
-                Keyboard="Numeric"
-                Placeholder="Bijv. 108" />
+            <Label Text="Auteur" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Entry Text="{Binding Author}" Placeholder="Bijv. Eiichiro Oda"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
-            <Label Text="Publicatie Status" FontAttributes="Bold" />
-            <Entry Text="{Binding PublicationStatus}" Placeholder="Lopend" />
+            <Label Text="Publicatie Status" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Picker ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding PublicationStatus}"
+                    Title="Selecteer status"
+                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
-            <Label Text="Persoonlijke Beoordeling (1-5)" FontAttributes="Bold" />
-            <Entry
-                Text="{Binding Rating}"
-                Keyboard="Numeric"
-                Placeholder="Bijv. 5" />
+            <Label Text="Beschrijving" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Editor Text="{Binding Description}" Placeholder="Voeg een beschrijving toe..."
+                    AutoSize="TextChanges" HeightRequest="200"
+                    TextColor="{AppThemeBinding Light=Black, Dark=White}"
+                    BackgroundColor="Transparent" />
 
-            <Label Text="Cover URL" FontAttributes="Bold" />
-            <Entry Text="{Binding CoverUrl}" Placeholder="https://..." />
+            <Label Text="Persoonlijke Beoordeling (1-5)" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Entry Text="{Binding Rating}" Keyboard="Numeric" Placeholder="5"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
-            <Image
-                Source="{Binding CoverImagePreview}"
-                HeightRequest="200"
-                WidthRequest="150"
-                Aspect="AspectFit"
-                Margin="0,10"
-                IsVisible="{Binding HasCoverImage}" />
+            <Label Text="Cover URL" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Entry Text="{Binding CoverUrl}" Placeholder="https://..."
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
-            <Button
-                Text="Selecteer Afbeelding"
-                Command="{Binding SelectImageCommand}"
-                BackgroundColor="Orange"
-                TextColor="White" />
+            <Image Source="{Binding CoverImagePreview}" HeightRequest="200" WidthRequest="150"
+                   Aspect="AspectFit" Margin="0,10" IsVisible="{Binding HasCoverImage}" />
 
-            <Label Text="Volumes in bezit" FontAttributes="Bold" />
-            <Entry
-                Text="{Binding OwnedVolumesString}"
-                Placeholder="Bijv. 1,2,3,5,7" />
-            <Label
-                Text="Gescheiden door komma's. Duplicaten zijn toegestaan."
-                FontSize="12"
-                TextColor="Gray" />
+            <Button Text="Selecteer Afbeelding" Command="{Binding SelectImageCommand}"
+                    BackgroundColor="{AppThemeBinding Light=Orange, Dark=#fd7e14}"
+                    TextColor="White" />
 
-            <StackLayout Orientation="Horizontal">
-                <CheckBox IsChecked="{Binding IsComplete}" />
-                <Label Text="Ik heb de complete serie" VerticalOptions="Center" />
-            </StackLayout>
+            <Label Text="Volumes in bezit" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Entry Text="{Binding OwnedVolumesString}" Placeholder="Bijv. 1,2,3,5,7"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Label Text="Gescheiden door komma's, duplicaten toegestaan" FontSize="12"
+                   TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
 
-            <Label Text="Persoonlijke Notities" FontAttributes="Bold" />
-            <Editor
-                Text="{Binding Notes}"
-                Placeholder="Persoonlijke gedachten, waar gekocht, etc."
-                HeightRequest="100" />
+            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                <CheckBox IsChecked="{Binding IsComplete}"
+                          Color="{AppThemeBinding Light=Black, Dark=White}" />
+                <Label Text="Ik heb de complete serie"
+                       TextColor="{AppThemeBinding Light=Black, Dark=White}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
 
-            <Button
-                Text="+ Toevoegen aan Collectie"
-                Command="{Binding AddCommand}"
-                BackgroundColor="Green"
-                TextColor="White"
-                FontAttributes="Bold" />
+            <Label Text="Persoonlijke Notities" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Editor Text="{Binding Notes}" Placeholder="Persoonlijke gedachten"
+                    HeightRequest="100"
+                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
-            <Button
-                Text="Annuleren"
-                Command="{Binding CancelCommand}"
-                BackgroundColor="Gray"
-                TextColor="White" />
+            <Button Text="+ Voeg toe" Command="{Binding AddCommand}"
+                    BackgroundColor="{AppThemeBinding Light=Green, Dark=#16a34a}"
+                    TextColor="White" FontAttributes="Bold" />
+            <Button Text="Annuleren" Command="{Binding CancelCommand}"
+                    BackgroundColor="{AppThemeBinding Light=Gray, Dark=#525252}"
+                    TextColor="White" />
 
-            <Label
-                Text="{Binding ErrorMessage}"
-                TextColor="Red"
-                FontAttributes="Bold"
-                IsVisible="{Binding HasError}" />
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="{AppThemeBinding Light=Red, Dark=#ef4444}"
+                   FontAttributes="Bold"
+                   IsVisible="{Binding HasError}" />
 
-            <Frame BackgroundColor="LightYellow" Padding="10" Margin="0,20,0,0">
-                <StackLayout>
-                    <Label Text="💡 Tips" FontAttributes="Bold" />
-                    <Label Text="• Gebruik de AniList knop om data automatisch te vullen" FontSize="12" />
-                    <Label Text="• Volumes kunnen dubbele nummers bevatten voor speciale edities" FontSize="12" />
-                    <Label Text="• Markeer 'Complete serie' als je alles bezit" FontSize="12" />
-                    <Label Text="• Cover afbeeldingen kunnen van iedere site komen" FontSize="12" />
-                </StackLayout>
-            </Frame>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
