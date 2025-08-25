@@ -30,15 +30,26 @@ namespace Mde.Project.Mobile.ViewModels
         public string VolumeProgressDisplay => $"{OwnedCount}/{TotalCount}";
         public string ProgressPercentage => Progress > 0 ? $"({Progress:P1})" : "";
         public int OwnedCount => Manga?.OwnedVolumes?.Distinct().Count() ?? 0;
+        public string TotalCountDisplay => (Manga?.TotalVolumes ?? 0) > 0 ? Manga.TotalVolumes.ToString() : "-";
         public int TotalCount => Manga?.TotalVolumes ?? 0;
         public double Progress => TotalCount > 0 ? (double)OwnedCount / TotalCount : (Manga?.IsComplete == true ? 1 : 0);
+
+        public string GenresDisplay
+        {
+            get
+            {
+                if (Manga?.Genres == null || Manga.Genres.Count == 0)
+                    return "Geen genres bekend";
+                return string.Join(", ", Manga.Genres);
+            }
+        }
 
         public string OwnedVolumesDisplay
         {
             get
             {
                 if (Manga?.OwnedVolumes == null || Manga.OwnedVolumes.Count == 0)
-                    return "Geen";
+                    return "Nog geen volumes in bezit";
                 var distinct = Manga.OwnedVolumes.Distinct().OrderBy(v => v).ToList();
                 return string.Join(", ", distinct);
             }
@@ -49,10 +60,11 @@ namespace Mde.Project.Mobile.ViewModels
             get
             {
                 if (Manga?.OwnedVolumes == null)
-                    return "";
+                    return "Geen Duplicaten";
                 var groups = Manga.OwnedVolumes.GroupBy(x => x).Where(g => g.Count() > 1);
-                if (!groups.Any()) return "";
-                return "Dubbele volumes: " + string.Join(", ", groups.Select(g => g.Key + $" ({g.Count()}x)"));
+                return groups.Any()
+                ? "Dubbele volumes: " + string.Join(", ", groups.Select(g => g.Key + $" ({g.Count()}x)"))
+                : "Geen duplicaten";
             }
         }
 
@@ -62,12 +74,26 @@ namespace Mde.Project.Mobile.ViewModels
             {
                 if (Manga == null)
                     return "-";
-                if (Manga.IsComplete && Manga.TotalVolumes == 0)
-                    return "Geen";
-                var missing = _statsService.GetMissingVolumes(Manga);
-                if (missing == null || missing.Count == 0)
-                    return "Geen";
-                return string.Join(", ", missing.OrderBy(x => x));
+
+                var owned = Manga.OwnedVolumes?.Distinct().OrderBy(x => x).ToList() ?? new List<int>();
+                if (Manga.TotalVolumes == 0)
+                {
+                    if (Manga.IsComplete)
+                        return "Geen missende volumes, je hebt de complete serie";
+
+                    if (owned.Count == 0)
+                        return "Onbekend";
+
+                    int maxOwned = owned.Max();
+                    var missing = Enumerable.Range(1, maxOwned).Except(owned).ToList();
+                    missing.Add(maxOwned + 1);
+                    return string.Join(", ", missing);
+                }
+
+                var miss = _statsService.GetMissingVolumes(Manga);
+                if (miss == null || miss.Count == 0)
+                    return "Geen missende volumes";
+                return string.Join(", ", miss.OrderBy(x => x));
             }
         }
 
@@ -120,15 +146,14 @@ namespace Mde.Project.Mobile.ViewModels
             }
         }
 
-        private static string MapStatus(string status) =>
-            status switch
+        private static string MapStatus(string apiStatus) =>
+            apiStatus switch
             {
-                "RELEASING" => "Lopend",
-                "NOT_YET_RELEASED" => "Lopend",
-                "FINISHED" => "Voltooid",
+                "RELEASING" or "NOT_YET_RELEASED" or "ONGOING" => "Lopend",
+                "FINISHED" or "ENDED" => "Voltooid",
                 "CANCELLED" => "Geannuleerd",
                 "HIATUS" => "Pauze",
-                _ => "Onbekend"
+                _ => "Lopend"
             };
 
         private void RefreshDisplayFields()

@@ -38,6 +38,12 @@
                                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
                         </HorizontalStackLayout>
                         <HorizontalStackLayout>
+                            <Label Text="Genres:" WidthRequest="110"
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                            <Label Text="{Binding GenresDisplay}" 
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout>
                             <Label Text="Status:" WidthRequest="110"
                                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
                             <Label Text="{Binding StatusDisplay}" 
@@ -74,8 +80,8 @@
                     <StackLayout>
                         <Label Text="Volumes in bezit:" TextColor="Green" FontAttributes="Bold" FontSize="12" />
                         <Label Text="{Binding OwnedVolumesDisplay}" FontSize="12" TextColor="{AppThemeBinding Light=Black, Dark=White}" />
-                        <Label Text="{Binding DuplicatesDisplay}" FontSize="12" TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" 
-                               IsVisible="{Binding DuplicatesDisplay, Converter={StaticResource StringNotEmptyConverter}}" />
+                        <Label Text="Volumes die je dubbel hebt:" TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" FontAttributes="Bold" FontSize="12" />
+                        <Label Text="{Binding DuplicatesDisplay}" FontSize="12" TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
                         <Label Text="Missende volumes:" FontAttributes="Bold" FontSize="12" TextColor="Red" Margin="0,6,0,0" />
                         <Label Text="{Binding MissingVolumesDisplay}" FontSize="12" TextColor="{AppThemeBinding Light=Black, Dark=White}" />
                     </StackLayout>
