@@ -97,9 +97,10 @@ namespace Mde.Project.Mobile.ViewModels
 
                 Title = info.Title ?? "";
                 Author = info.Author ?? "";
-                Type = info.Type ?? "Manga";
+                Type = TypeOptions.Contains(info.Type) ? info.Type : "Manga";
                 TotalVolumes = info.TotalVolumes == 0 ? 0 : (info.TotalVolumes != 0 ? info.TotalVolumes : 0);
-                PublicationStatus = info.PublicationStatus ?? "";
+                PublicationStatus = StatusOptions.FirstOrDefault(
+                x => string.Equals(x, MapStatus(info.PublicationStatus), StringComparison.OrdinalIgnoreCase)) ?? StatusOptions[0];
                 Description = CleanDescription(info.Description);
                 if (!string.IsNullOrWhiteSpace(info.CoverUrl) && string.IsNullOrWhiteSpace(CoverUrl))
                     await DownloadCoverAsync(info.CoverUrl);
@@ -107,6 +108,18 @@ namespace Mde.Project.Mobile.ViewModels
             catch
             {
                 ErrorMessage = "Fout bij ophalen gegevens.";
+            }
+        }
+
+        private string MapStatus(string apiStatus)
+        {
+            switch (apiStatus)
+            {
+                case "RELEASING": return "Lopend";
+                case "FINISHED": return "Voltooid";
+                case "PAUSED": return "Pauze";
+                case "CANCELLED": return "Geannuleerd";
+                default: return "Lopend";
             }
         }
 
