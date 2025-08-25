@@ -42,7 +42,6 @@ namespace Mde.Project.Mobile.ViewModels
         public ICommand ToStatsCommand { get; }
         public ICommand ToImportExportCommand { get; }
         public ICommand ToItemDetailsCommand { get; }
-        public ICommand ToAllRecentCommand { get; }
 
         public MainViewModel(ICollectionService collectionService)
         {
@@ -54,7 +53,6 @@ namespace Mde.Project.Mobile.ViewModels
             ToImportExportCommand = new Command(async () => await Shell.Current.GoToAsync("//ImportExportPage"));
             ToItemDetailsCommand = new Command<int>(async (id) =>
                 await Shell.Current.GoToAsync($"BookDetailPage?id={id}"));
-            ToAllRecentCommand = new Command(async () => await Shell.Current.GoToAsync("//RecentPage"));
 
             RecentManga.CollectionChanged += (s, e) =>
             {

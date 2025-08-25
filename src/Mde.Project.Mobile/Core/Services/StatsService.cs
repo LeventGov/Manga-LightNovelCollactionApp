@@ -30,6 +30,7 @@ namespace Mde.Project.Mobile.Core.Services
 
             int statusVoltooid = collection.Count(m => IsFinished(m.PublicationStatus));
             int statusLopend = collection.Count(m => !IsFinished(m.PublicationStatus));
+            int statusPauze = collection.Count(m => m.PublicationStatus == "PAUSED" || m.PublicationStatus == "On Hold");
 
             var ratings = collection.Select(m => m.Rating).Where(r => r > 0).ToList();
             double avgRating = ratings.Count > 0 ? ratings.Average() : 0;
@@ -65,8 +66,10 @@ namespace Mde.Project.Mobile.Core.Services
                 AverageRating = avgRating,
                 StatusLopend = statusLopend,
                 StatusVoltooid = statusVoltooid,
+                StatusPauze = statusPauze,
                 LargestSeries = largest,
-                RecentAdded = recent
+                RecentAdded = recent,
+                MostOwnedSeries = GetMostOwnedSeries(collection)
             };
         }
 

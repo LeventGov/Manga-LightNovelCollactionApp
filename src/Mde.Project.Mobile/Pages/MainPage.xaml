@@ -51,7 +51,7 @@
             <Grid ColumnDefinitions="*,Auto" Padding="2,22,0,0" Margin="0,0,0,10">
                 <Label Text="Recent toegevoegd" FontAttributes="Bold" FontSize="18" VerticalOptions="Center"
                        TextColor="{AppThemeBinding Light=Black, Dark=White}" />
-                <Button Text="Alle bekijken" Command="{Binding ToAllRecentCommand}" FontSize="14"
+                <Button Text="Alle bekijken" Command="{Binding ToCollectionCommand}" FontSize="14"
                         BackgroundColor="Transparent" TextColor="#007AFF" MinimumWidthRequest="100"
                         Grid.Column="1" />
             </Grid>
