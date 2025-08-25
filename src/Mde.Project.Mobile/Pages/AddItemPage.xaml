@@ -37,6 +37,14 @@
             <Entry Text="{Binding Author}" Placeholder="Bijv. Eiichiro Oda"
                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
+            <Label Text="Genres" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Label Text="{Binding GenresDisplay}" 
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+            <Label Text="Deze kan je later via je collectie bewerken/toevoegen"
+                   FontSize="12"
+                   TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
+
             <Label Text="Publicatie Status" FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
             <Picker ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding PublicationStatus}"

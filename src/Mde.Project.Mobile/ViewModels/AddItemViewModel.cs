@@ -20,6 +20,7 @@ namespace Mde.Project.Mobile.ViewModels
         private string _title = string.Empty;
         private string _type = "Manga";
         private string _author = string.Empty;
+        private List<string> _genres = new();
         private string _publicationStatus = string.Empty;
         private string _coverUrl = string.Empty;
         private string _coverImagePreview = string.Empty;
@@ -41,6 +42,8 @@ namespace Mde.Project.Mobile.ViewModels
         public string Title { get => _title; set => SetProperty(ref _title, value); }
         public string Type { get => _type; set => SetProperty(ref _type, value); }
         public string Author { get => _author; set => SetProperty(ref _author, value); }
+        public List<string> Genres{ get => _genres; set { _genres = value; OnPropertyChanged(); OnPropertyChanged(nameof(GenresDisplay)); }}
+        public string GenresDisplay => Genres == null || Genres.Count == 0 ? "Geen genres" : string.Join(", ", Genres);
         public string PublicationStatus { get => _publicationStatus; set => SetProperty(ref _publicationStatus, value); }
         public string CoverUrl { get => _coverUrl; set => SetProperty(ref _coverUrl, value); }
         public string CoverImagePreview { get => _coverImagePreview; set { SetProperty(ref _coverImagePreview, value); OnPropertyChanged(nameof(HasCoverImage)); } }
@@ -50,7 +53,7 @@ namespace Mde.Project.Mobile.ViewModels
         public int TotalVolumes { get => _totalVolumes; set => SetProperty(ref _totalVolumes, value); }
         public int TotalOwned { get => _totalOwned; set => SetProperty(ref _totalOwned, value); }
         public int Rating { get => _rating; set => SetProperty(ref _rating, value); }
-        public bool IsComplete { get => _isComplete; set => SetProperty(ref _isComplete, value); }
+        public bool IsComplete { get => _isComplete; set { SetProperty(ref _isComplete, value); OnIsCompleteChanged();} }
         public string Description { get => _description; set => SetProperty(ref _description, value); }
 
         public bool HasCoverImage => !string.IsNullOrEmpty(CoverImagePreview);
@@ -78,7 +81,7 @@ namespace Mde.Project.Mobile.ViewModels
 
         private async Task OnAniListFill()
         {
-            Reset();
+            ClearAllButTitle();
             ErrorMessage = string.Empty;
 
             if (string.IsNullOrWhiteSpace(Title))
@@ -106,12 +109,38 @@ namespace Mde.Project.Mobile.ViewModels
                 PublicationStatus = StatusOptions.FirstOrDefault(
                 x => string.Equals(x, MapStatus(info.PublicationStatus), StringComparison.OrdinalIgnoreCase)) ?? StatusOptions[0];
                 Description = CleanDescription(info.Description);
+                Genres = info.Genres ?? new List<string>();
                 if (!string.IsNullOrWhiteSpace(info.CoverUrl) && string.IsNullOrWhiteSpace(CoverUrl))
                     await DownloadCoverAsync(info.CoverUrl);
             }
             catch
             {
                 ErrorMessage = "Fout bij ophalen gegevens.";
+            }
+        }
+
+        private void OnIsCompleteChanged()
+        {
+            if (IsComplete)
+            {
+                if (TotalVolumes > 0)
+                {
+                    TotalOwned = TotalVolumes;
+                    OwnedVolumesString = string.Join(",", Enumerable.Range(1, TotalVolumes));
+                }
+                else 
+                {
+                    if (TotalOwned <= 0)
+                    {
+                        ErrorMessage = "Geef eerst het totaal aantal in bezit op voordat je 'Ik heb de complete serie' aanvinkt.";
+                        OwnedVolumesString = "";
+                    }
+                    else
+                    {
+                        TotalVolumes = TotalOwned;
+                        OwnedVolumesString = string.Join(",", Enumerable.Range(1, TotalOwned));
+                    }
+                }
             }
         }
 
@@ -205,6 +234,13 @@ namespace Mde.Project.Mobile.ViewModels
                 return;
             }
 
+            var allItems = await _collectionService.GetAllAsync();
+            if (allItems.Any(x => string.Equals(x.Title, Title, StringComparison.OrdinalIgnoreCase) && string.Equals(x.Type, Type, StringComparison.OrdinalIgnoreCase)))
+            {
+                ErrorMessage = "Deze serie bestaat al in je collectie (zelfde titel en type). Beheer deze via het collectie-overzicht.";
+                return;
+            }
+
             if (TotalOwned <= 0)
             {
                 ErrorMessage = "Vul een geldige waarde in voor totaal.";
@@ -237,6 +273,7 @@ namespace Mde.Project.Mobile.ViewModels
                     CoverUrl = CoverUrl,
                     OwnedVolumes = ownedVolumesList,
                     IsComplete = IsComplete,
+                    Genres = Genres,
                     Notes = Notes,
                     Description = Description
                 };
@@ -281,6 +318,24 @@ namespace Mde.Project.Mobile.ViewModels
             IsComplete = false;
             ErrorMessage = string.Empty;
         }
+
+        private void ClearAllButTitle()
+        {
+            Author = string.Empty;
+            Type = "Manga";
+            PublicationStatus = string.Empty;
+            TotalVolumes = 0;
+            TotalOwned = 0;
+            Rating = 0;
+            CoverUrl = string.Empty;
+            CoverImagePreview = string.Empty;
+            OwnedVolumesString = string.Empty;
+            Notes = string.Empty;
+            Description = string.Empty;
+            IsComplete = false;
+            ErrorMessage = string.Empty;
+        }
+
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
