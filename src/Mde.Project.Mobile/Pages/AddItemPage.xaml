@@ -54,7 +54,10 @@
             <Label Text="Beschrijving" FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
             <Editor Text="{Binding Description}" Placeholder="Voeg een beschrijving toe..."
-                    AutoSize="TextChanges" HeightRequest="200"
+                    HeightRequest="150"
+                    IsSpellCheckEnabled="True"
+                    AutoSize="Disabled"
+                    VerticalOptions="FillAndExpand"
                     TextColor="{AppThemeBinding Light=Black, Dark=White}"
                     BackgroundColor="Transparent" />
 

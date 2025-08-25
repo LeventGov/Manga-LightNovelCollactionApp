@@ -30,26 +30,37 @@ namespace Mde.Project.Mobile.ViewModels
         public ObservableCollection<string> GenreList { get; } = new();
         public ObservableCollection<int> VolumeList { get; } = new();
         public ObservableCollection<int> IrregularVolumes { get; } = new();
-        public ObservableCollection<int> AllVolumesList
-        {
-            get { return new ObservableCollection<int>(VolumeList.Concat(IrregularVolumes).OrderBy(x => x)); }
-        }
+        public string VolumesDisplay => _originalManga != null && _originalManga.OwnedVolumes != null && _originalManga.OwnedVolumes.Count > 0 ? string.Join(", ", _originalManga.OwnedVolumes.OrderBy(x => x)) : "Nog geen volumes in bezit";
+        public int OwnedCount => _originalManga?.OwnedVolumes?.Count ?? 0;
 
         public string Title
         {
             get => _originalManga?.Title ?? "";
             set { if (_originalManga != null) { _originalManga.Title = value; OnPropertyChanged(); } }
         }
+
         public string Author
         {
             get => _originalManga?.Author ?? "";
             set { if (_originalManga != null) { _originalManga.Author = value; OnPropertyChanged(); } }
         }
+
+        public string Description 
+        { 
+            get => _originalManga?.Description ?? ""; set 
+            { if (_originalManga != null) 
+                { 
+                    _originalManga.Description = value; OnPropertyChanged(); 
+                } 
+            } 
+        }
+
         public string Type
         {
             get => string.IsNullOrWhiteSpace(_originalManga?.Type) ? TypeOptions.First() : _originalManga.Type;
             set { if (_originalManga != null) { _originalManga.Type = value; OnPropertyChanged(); } }
         }
+
         public string Status
         {
             get
@@ -60,21 +71,52 @@ namespace Mde.Project.Mobile.ViewModels
             }
             set { if (_originalManga != null) { _originalManga.PublicationStatus = MapStatusToApi(value); OnPropertyChanged(); } }
         }
+
         public string TotalVolumes
         {
             get => _originalManga?.TotalVolumes.ToString() ?? "0";
             set { if (_originalManga != null && int.TryParse(value, out int vol)) { _originalManga.TotalVolumes = vol; OnPropertyChanged(); } }
         }
+
         public string Rating
         {
             get => _originalManga?.Rating.ToString() ?? "0";
             set { if (_originalManga != null && int.TryParse(value, out int r)) { _originalManga.Rating = Math.Clamp(r, 0, 5); OnPropertyChanged(); } }
         }
+
         public bool IsComplete
         {
             get => _originalManga?.IsComplete ?? false;
-            set { if (_originalManga != null) { _originalManga.IsComplete = value; OnPropertyChanged(); } }
+            set
+            {
+                if (_originalManga != null)
+                {
+                    _originalManga.IsComplete = value;
+                    OnPropertyChanged();
+
+                    if (value)
+                    {
+                        int total = 0;
+                        if (int.TryParse(TotalVolumes, out int tv) && tv > 0)
+                            total = tv;
+                        else if (_originalManga.OwnedVolumes != null && _originalManga.OwnedVolumes.Count > 0)
+                            total = _originalManga.OwnedVolumes.Max();
+
+                        if (total > 0)
+                        {
+                            _originalManga.OwnedVolumes = Enumerable.Range(1, total).ToList();
+                            OnPropertyChanged(nameof(VolumesDisplay));
+                            OnPropertyChanged(nameof(OwnedCount));
+                        }
+                        else
+                        {
+                            ErrorMessage = "Vul eerst het totaal aantal volumes in om alle volumes toe te voegen.";
+                        }
+                    }
+                }
+            }
         }
+
         public string Notes
         {
             get => _originalManga?.Notes ?? "";
@@ -91,7 +133,6 @@ namespace Mde.Project.Mobile.ViewModels
             set { _coverImagePreview = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasCoverImage)); }
         }
         public bool HasCoverImage => !string.IsNullOrEmpty(CoverImagePreview);
-        public int OwnedCount => AllVolumesList.Count;
 
         public string ErrorMessage
         {
@@ -132,24 +173,13 @@ namespace Mde.Project.Mobile.ViewModels
                     ErrorMessage = "Manga niet gevonden in collectie.";
                     return;
                 }
-
                 _originalManga.OwnedVolumes ??= new();
                 _originalManga.Genres ??= new();
+
                 GenreList.Clear();
                 foreach (var g in _originalManga.Genres.Distinct(StringComparer.OrdinalIgnoreCase))
                     GenreList.Add(g);
 
-                VolumeList.Clear();
-                IrregularVolumes.Clear();
-                int maxVolume = int.TryParse(TotalVolumes, out var tv) ? tv : 0;
-
-                foreach (var v in _originalManga.OwnedVolumes.Distinct())
-                {
-                    if (maxVolume > 0 && v <= maxVolume)
-                        VolumeList.Add(v);
-                    else
-                        IrregularVolumes.Add(v);
-                }
                 CoverUrl = _originalManga.CoverUrl ?? "";
                 CoverImagePreview = !string.IsNullOrEmpty(_originalManga.CoverUrl) && File.Exists(_originalManga.CoverUrl) ? _originalManga.CoverUrl : null;
 
@@ -172,36 +202,39 @@ namespace Mde.Project.Mobile.ViewModels
 
         public void AddVolume(int nr)
         {
-            if (!VolumeList.Contains(nr) && !IrregularVolumes.Contains(nr))
+            if (_originalManga != null)
             {
-                VolumeList.Add(nr);
-                OnPropertyChanged(nameof(AllVolumesList));
+                _originalManga.OwnedVolumes ??= new List<int>();
+                _originalManga.OwnedVolumes.Add(nr);
+                OnPropertyChanged(nameof(VolumesDisplay));
                 OnPropertyChanged(nameof(OwnedCount));
             }
         }
         public void RemoveVolume(int nr)
         {
-            bool changed = false;
-            if (VolumeList.Contains(nr)) { VolumeList.Remove(nr); changed = true; }
-            if (IrregularVolumes.Contains(nr)) { IrregularVolumes.Remove(nr); changed = true; }
-            if (changed)
+            if (_originalManga != null && _originalManga.OwnedVolumes != null)
             {
-                OnPropertyChanged(nameof(AllVolumesList));
+                var idx = _originalManga.OwnedVolumes.IndexOf(nr);
+                if (idx >= 0)
+                    _originalManga.OwnedVolumes.RemoveAt(idx);
+                OnPropertyChanged(nameof(VolumesDisplay));
                 OnPropertyChanged(nameof(OwnedCount));
             }
         }
         public void AddIrregularVolume(int nr)
         {
-            if (!IrregularVolumes.Contains(nr) && !VolumeList.Contains(nr))
+            if (_originalManga != null)
             {
-                IrregularVolumes.Add(nr);
-                OnPropertyChanged(nameof(AllVolumesList));
+                _originalManga.OwnedVolumes ??= new List<int>();
+                _originalManga.OwnedVolumes.Add(nr);
+                OnPropertyChanged(nameof(VolumesDisplay));
                 OnPropertyChanged(nameof(OwnedCount));
             }
         }
         public void AddSequentialVolume()
         {
-            var alle = AllVolumesList.OrderBy(x => x).ToList();
+            if (_originalManga == null) return;
+            var alle = _originalManga.OwnedVolumes ?? new List<int>();
             int maxVol = int.TryParse(TotalVolumes, out var tv) ? tv : 0;
             int next = 1;
             while (alle.Contains(next) && (maxVol == 0 || next <= maxVol))
@@ -238,6 +271,7 @@ namespace Mde.Project.Mobile.ViewModels
                 Type = string.IsNullOrWhiteSpace(info.Type) ? TypeOptions.First() : info.Type;
                 Status = string.IsNullOrWhiteSpace(info.PublicationStatus) ? StatusOptions.First() : MapStatusFromApi(info.PublicationStatus);
                 TotalVolumes = info.TotalVolumes > 0 ? info.TotalVolumes.ToString() : "0";
+                Description = info.Description ?? "";
                 GenreList.Clear();
                 if (info.Genres != null)
                     foreach (var g in info.Genres)
@@ -321,8 +355,14 @@ namespace Mde.Project.Mobile.ViewModels
                 return;
             }
 
-            _originalManga.OwnedVolumes = VolumeList.Concat(IrregularVolumes).Distinct().ToList();
             _originalManga.Genres = GenreList.ToList();
+            _originalManga.Description = Description;
+
+            bool confirm = await Application.Current.MainPage.DisplayAlert(
+                "Bevestigen",
+                "Weet je zeker dat je deze wijzigingen wilt opslaan?",
+                "Ja", "Nee");
+            if (!confirm) return;
 
             try
             {

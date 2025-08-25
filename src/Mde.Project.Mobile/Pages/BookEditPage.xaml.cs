@@ -16,17 +16,8 @@ public partial class BookEditPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        try
-        {
-            if (BindingContext is BookEditViewModel vm && MangaId > 0)
-                await vm.LoadAsync(MangaId);
-            else
-                System.Diagnostics.Debug.WriteLine($"[BookEditPage] OnAppearing: BindingContext={BindingContext}, MangaId={MangaId}");
-        }
-        catch (Exception ex)
-        {
-            await Application.Current?.MainPage?.DisplayAlert("Fout", $"Er ging iets mis bij laden: {ex.Message}", "OK");
-        }
+        if (BindingContext is BookEditViewModel vm && MangaId > 0)
+            await vm.LoadAsync(MangaId);
     }
 
     private void OnGenreAddClicked(object sender, EventArgs e)
@@ -43,6 +34,15 @@ public partial class BookEditPage : ContentPage
     {
         if (BindingContext is BookEditViewModel vm)
             vm.AddSequentialVolume();
+    }
+
+    private void OnVolumeAddClicked(object sender, EventArgs e)
+    {
+        if (int.TryParse(VolumeEntry.Text, out int volume) && BindingContext is BookEditViewModel vm)
+        {
+            vm.AddVolume(volume);
+            VolumeEntry.Text = "";
+        }
     }
 
     private void OnVolumeDeleteClicked(object sender, EventArgs e)
