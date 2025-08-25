@@ -19,7 +19,7 @@ namespace Mde.Project.Mobile.Core.Services
                 query ($search: String) {
                   Media(search: $search, type: MANGA) {
                     id
-                    title { romaji }
+                    title { romaji english native }
                     description
                     coverImage { large }
                     staff {
@@ -89,11 +89,16 @@ namespace Mde.Project.Mobile.Core.Services
                 if (media.TryGetProperty("volumes", out var volsElem) && volsElem.ValueKind == JsonValueKind.Number)
                     totalVolumes = volsElem.GetInt32();
 
+                var titleNode = media.GetProperty("title");
+                var titleEnglish = titleNode.TryGetProperty("english", out var eng) && eng.ValueKind != JsonValueKind.Null ? eng.GetString() : null;
+                var titleRomaji = titleNode.TryGetProperty("romaji", out var rom) && rom.ValueKind != JsonValueKind.Null ? rom.GetString() : null;
+                string title = !string.IsNullOrWhiteSpace(titleEnglish) ? titleEnglish : titleRomaji ?? "";
+
                 return new List<Manga>
                 {
                     new Manga
                     {
-                        Title = media.GetProperty("title").GetProperty("romaji").GetString() ?? "",
+                        Title = title,
                         Description = media.TryGetProperty("description", out var desc) ? desc.GetString() ?? "" : "",
                         Author = author,
                         CoverUrl = media.TryGetProperty("coverImage", out var cover) ? cover.GetProperty("large").GetString() ?? "" : "",
@@ -181,9 +186,14 @@ namespace Mde.Project.Mobile.Core.Services
                 if (media.TryGetProperty("volumes", out var volsElem) && volsElem.ValueKind == JsonValueKind.Number)
                     totalVolumes = volsElem.GetInt32();
 
+                var titleNode = media.GetProperty("title");
+                var titleEnglish = titleNode.TryGetProperty("english", out var eng) && eng.ValueKind != JsonValueKind.Null ? eng.GetString() : null;
+                var titleRomaji = titleNode.TryGetProperty("romaji", out var rom) && rom.ValueKind != JsonValueKind.Null ? rom.GetString() : null;
+                string title = !string.IsNullOrWhiteSpace(titleEnglish) ? titleEnglish : titleRomaji ?? "";
+
                 return new Manga
                 {
-                    Title = media.GetProperty("title").GetProperty("romaji").GetString() ?? "",
+                    Title = title,
                     Description = media.TryGetProperty("description", out var desc) ? desc.GetString() ?? "" : "",
                     Author = staff,
                     CoverUrl = media.TryGetProperty("coverImage", out var cover) ? cover.GetProperty("large").GetString() ?? "" : "",
