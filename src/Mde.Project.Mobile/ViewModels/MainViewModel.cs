@@ -65,8 +65,8 @@ namespace Mde.Project.Mobile.ViewModels
         {
             var allItems = await _collectionService.GetAllAsync();
 
-            MangaCount = allItems.Count(m => m.Type.Equals("Manga", StringComparison.OrdinalIgnoreCase));
-            LightNovelCount = allItems.Count(m => m.Type.Equals("Light Novel", StringComparison.OrdinalIgnoreCase));
+            MangaCount = allItems.Count(m => m != null && !string.IsNullOrEmpty(m.Type) && m.Type.Equals("Manga", StringComparison.OrdinalIgnoreCase));
+            LightNovelCount = allItems.Count(m => m != null && !string.IsNullOrEmpty(m.Type) && m.Type.Equals("Light Novel", StringComparison.OrdinalIgnoreCase));
 
             RecentManga.Clear();
             foreach (var item in allItems.OrderByDescending(m => m.Id).Take(5))
