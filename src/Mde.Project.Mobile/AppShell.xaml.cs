@@ -14,6 +14,8 @@ namespace Mde.Project.Mobile
             InitializeComponent();
             Routing.RegisterRoute("BookDetailPage", typeof(Mde.Project.Mobile.Pages.BookDetailPage));
             Routing.RegisterRoute("BookEditPage", typeof(Mde.Project.Mobile.Pages.BookEditPage));
+            Routing.RegisterRoute("ImportExportPage", typeof(ImportExportPage));
+            Routing.RegisterRoute("RegisterPage", typeof(RegisterPage));
             _services = services;
             _authService = services.GetRequiredService<IFirebaseAuthService>();
 
@@ -119,6 +121,22 @@ namespace Mde.Project.Mobile
                         }
                     };
                     Items.Add(stats);
+
+                    var importExport = new FlyoutItem
+                    {
+                        Title = "Import / Export",
+                        Icon = "importexport.png",
+                        Items =
+                        {
+                            new ShellContent
+                            {
+                                Title = "Import / Export",
+                                ContentTemplate = new DataTemplate(() => new ImportExportPage(_services.GetRequiredService<ImportExportViewModel>())),
+                                Route = "ImportExportPage"
+                            }
+                        }
+                    };
+                    Items.Add(importExport);
 
                     var logout = new MenuItem
                     {

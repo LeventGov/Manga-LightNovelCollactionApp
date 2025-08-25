@@ -38,5 +38,23 @@ namespace Mde.Project.Mobile.Core.Services
                 Message = $"Succesvol {collection.Count} manga's geëxporteerd."
             };
         }
+
+        public async Task<bool> ExportToCsvAsync(List<Manga> collection, Stream outputStream)
+        {
+            try
+            {
+                using var writer = new StreamWriter(outputStream);
+                using var csv = new CsvHelper.CsvWriter(writer, CultureInfo.InvariantCulture);
+
+                csv.WriteRecords(collection);
+                await writer.FlushAsync();
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
     }
 }

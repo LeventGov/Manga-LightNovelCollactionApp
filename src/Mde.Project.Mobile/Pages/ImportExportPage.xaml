@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Mde.Project.Mobile.Pages.ImportExportPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Import / Export"
+    BackgroundColor="{AppThemeBinding Light=#F0F0F0, Dark=#121212}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="18" Spacing="20">
+            <Label Text="Importeer of Exporteer je Collectie" 
+                   FontSize="22" 
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+
+            <Frame HasShadow="False" BorderColor="{AppThemeBinding Light=#E2E2E2, Dark=#2c2c2c}"
+                   CornerRadius="16" BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}" Padding="18">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Exporteren naar CSV" FontAttributes="Bold" FontSize="17"
+                           TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    <Label Text="Exporteer je collectie naar een bewerkbare CSV met essentiële gegevens."
+                           FontSize="13" TextColor="{AppThemeBinding Light=DimGray, Dark=LightGray}" />
+                    <Button Text="CSV Exporteren"
+                            Command="{Binding ExportCommand}"
+                            BackgroundColor="{AppThemeBinding Light=#3B82F6, Dark=#2563eb}" 
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            HorizontalOptions="FillAndExpand"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame HasShadow="False" BorderColor="{AppThemeBinding Light=#E2E2E2, Dark=#2c2c2c}"
+                   CornerRadius="16" BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}" Padding="18">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Importeren: basic CSV" FontAttributes="Bold" FontSize="17"
+                           TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    <Label Text="Importeer een csv-bestand met de essentiële tracking kolommen: Title, amount, category, next vol to buy, completed (zoals bijvoorbeeld via MyAnimeList of een generieke tracker)."
+                           FontSize="13" TextColor="{AppThemeBinding Light=DimGray, Dark=LightGray}" />
+                    <Button Text="CSV Best. Selecteren"
+                            Command="{Binding ImportCommand}"
+                            BackgroundColor="{AppThemeBinding Light=#23C16B, Dark=#16a34a}" 
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            HorizontalOptions="FillAndExpand"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame HasShadow="False" BorderColor="{AppThemeBinding Light=#E2E2E2, Dark=#2c2c2c}"
+                   CornerRadius="16" BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}" Padding="18">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Importeren: volledige CSV (van deze app)" FontAttributes="Bold" FontSize="17"
+                           TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    <Label Text="Importeer een CSV-export bestand uit deze app. Alle details (volumes, genres, notities, enz.) worden behouden. Dit is bedoeld voor back-ups of verplaatsen naar een ander toestel."
+                           FontSize="13" TextColor="{AppThemeBinding Light=DimGray, Dark=LightGray}" />
+                    <Button Text="Uitgebreid CSV Selecteren"
+                            Command="{Binding ImportExtendedCommand}"
+                            BackgroundColor="{AppThemeBinding Light=#FF822A, Dark=#ea580c}" 
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            HorizontalOptions="FillAndExpand"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Label Text="{Binding StatusMessage}" FontSize="14"
+                   Padding="10,5"
+                   TextColor="{AppThemeBinding Light=#0d47a1, Dark=#90cdf4}"
+                   HorizontalOptions="Center" VerticalOptions="CenterAndExpand" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

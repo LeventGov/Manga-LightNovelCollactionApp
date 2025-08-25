@@ -4,6 +4,14 @@ using Mde.Project.Mobile.Pages;
 using Mde.Project.Mobile.ViewModels;
 using Microsoft.Extensions.Logging;
 
+#if WINDOWS
+using Mde.Project.Mobile.Platforms.Windows;
+#endif
+
+#if ANDROID
+using Mde.Project.Mobile.Platforms.Android;
+#endif
+
 namespace Mde.Project.Mobile
 {
     public static class MauiProgram
@@ -21,6 +29,14 @@ namespace Mde.Project.Mobile
 
 #if DEBUG
     		builder.Logging.AddDebug();
+#endif
+
+#if WINDOWS
+            builder.Services.AddTransient<IFileSavePickerService, FileSavePickerService>();
+#endif
+
+#if ANDROID
+            builder.Services.AddTransient<IFileSavePickerService, FileSavePickerService>();
 #endif
 
             builder.Services.AddSingleton<ICollectionService, CollectionService>();
@@ -44,6 +60,7 @@ namespace Mde.Project.Mobile
             builder.Services.AddTransient<StatsViewModel>();
             builder.Services.AddTransient<BookDetailViewModel>();
             builder.Services.AddTransient<BookEditViewModel>();
+            builder.Services.AddTransient<ImportExportViewModel>();
 
             builder.Services.AddTransient<Mde.Project.Mobile.Pages.MainPage>();
             builder.Services.AddTransient<LoginPage>();
@@ -53,6 +70,7 @@ namespace Mde.Project.Mobile
             builder.Services.AddTransient<StatsPage>();
             builder.Services.AddTransient<BookDetailPage>();
             builder.Services.AddTransient<BookEditPage>();
+            builder.Services.AddTransient<ImportExportPage>();
 
             return builder.Build();
         }
