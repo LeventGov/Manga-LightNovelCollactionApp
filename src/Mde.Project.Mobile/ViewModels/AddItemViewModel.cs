@@ -70,11 +70,15 @@ namespace Mde.Project.Mobile.ViewModels
             SelectImageCommand = new Command(async () => await OnSelectImage());
             AddCommand = new Command(async () => await OnAdd());
             CancelCommand = new Command(async () =>
-                await Shell.Current.GoToAsync("//MainPage"));
+            {
+                Reset();
+                await Shell.Current.GoToAsync("//MainPage");
+            });
         }
 
         private async Task OnAniListFill()
         {
+            Reset();
             ErrorMessage = string.Empty;
 
             if (string.IsNullOrWhiteSpace(Title))

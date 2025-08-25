@@ -9,4 +9,11 @@ public partial class AddItemPage : ContentPage
         InitializeComponent();
         BindingContext = vm;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        if (BindingContext is AddItemViewModel vm)
+            vm.Reset();
+    }
 }
