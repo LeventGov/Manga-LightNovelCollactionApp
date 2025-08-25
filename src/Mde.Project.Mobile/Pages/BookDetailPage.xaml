@@ -19,12 +19,19 @@
                     <Label Text="Informatie" FontAttributes="Bold" FontSize="16" Margin="0,0,0,5"
                            TextColor="{AppThemeBinding Light=Black, Dark=White}" />
                     <VerticalStackLayout Spacing="4">
-                        <HorizontalStackLayout>
-                            <Label Text="Titel:" FontAttributes="Bold" WidthRequest="110"
-                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
-                            <Label Text="{Binding Manga.Title}" FontAttributes="Bold" LineBreakMode="WordWrap" 
-                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
-                        </HorizontalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Label Grid.Column="0"
+                                   Text="Titel:" FontAttributes="Bold" 
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" 
+                                   VerticalTextAlignment="Start"
+                                   Margin="0,0,8,0"/>
+                            <Label Grid.Column="1"
+                                   Text="{Binding Manga.Title}" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}"
+                                   LineBreakMode="WordWrap"
+                                   VerticalTextAlignment="Start"
+                                   HorizontalOptions="FillAndExpand"/>
+                        </Grid>
                         <HorizontalStackLayout>
                             <Label Text="Auteur:" WidthRequest="110"
                                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />

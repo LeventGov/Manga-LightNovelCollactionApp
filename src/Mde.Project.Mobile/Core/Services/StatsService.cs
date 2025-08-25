@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Mde.Project.Mobile.Core.Models;
 using Mde.Project.Mobile.Core.Interfaces;
+using static Mde.Project.Mobile.Core.Helpers.PublicationStatusHelper;
 
 namespace Mde.Project.Mobile.Core.Services
 {
@@ -29,8 +30,8 @@ namespace Mde.Project.Mobile.Core.Services
             int totalSeries = collection.Count;
 
             int statusVoltooid = collection.Count(m => IsFinished(m.PublicationStatus));
-            int statusLopend = collection.Count(m => !IsFinished(m.PublicationStatus));
-            int statusPauze = collection.Count(m => m.PublicationStatus == "PAUSED" || m.PublicationStatus == "On Hold");
+            int statusLopend = collection.Count(m => ToNL(m.PublicationStatus) == "Lopend");
+            int statusPauze = collection.Count(m => ToNL(m.PublicationStatus) == "Pauze");
 
             var ratings = collection.Select(m => m.Rating).Where(r => r > 0).ToList();
             double avgRating = ratings.Count > 0 ? ratings.Average() : 0;

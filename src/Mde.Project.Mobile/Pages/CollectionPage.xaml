@@ -94,11 +94,11 @@
                                             <Label Text="✔ Complete" FontSize="11" TextColor="{AppThemeBinding Light=Green, Dark=#44bb44}" Padding="6,1"/>
                                         </Frame>
                                     </HorizontalStackLayout>
-                                    <Grid ColumnDefinitions="*,*" Margin="0,4,0,0">
-                                        <Label Text="Status:" FontSize="11" 
-                                               TextColor="{AppThemeBinding Light=Black, Dark=White}" />
-                                        <Label Text="{Binding Status}" FontSize="11" FontAttributes="Bold" 
-                                               TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                                    <Grid ColumnDefinitions="Auto,Auto" Margin="0,4,0,0" ColumnSpacing="8">
+                                        <Label Text="Status:" FontSize="11"
+                                               TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
+                                        <Label Grid.Column="1" Text="{Binding StatusDisplay}" FontSize="11" FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=Black, Dark=White}" Margin="8,0,0,0"/>
                                     </Grid>
                                 </StackLayout>
                                 <Label Grid.Column="2" Text="{Binding VolumesDisplay}" FontSize="11" 

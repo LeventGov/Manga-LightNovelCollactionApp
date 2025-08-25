@@ -1,4 +1,5 @@
-﻿using Mde.Project.Mobile.Core.Models;
+﻿using Mde.Project.Mobile.Core.Helpers;
+using Mde.Project.Mobile.Core.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,22 +18,7 @@ namespace Mde.Project.Mobile.ViewModels
         public string Type => Manga.Type;
         public bool IsComplete => Manga.IsComplete;
 
-        public string StatusDisplay => PublicationStatusToNL(Manga.PublicationStatus);
-
-        private static string PublicationStatusToNL(string status)
-        {
-            return status switch
-            {
-                "RELEASING" => "Lopend",
-                "NOT_YET_RELEASED" => "Lopend",
-                "FINISHED" => "Voltooid",
-                "CANCELLED" => "Geannuleerd",
-                "HIATUS" => "Pauze",
-                "Lopend" => "Lopend",
-                "Voltooid" => "Voltooid",
-                _ => "Onbekend"
-            };
-        }
+        public string StatusDisplay => PublicationStatusHelper.ToNL(Manga.PublicationStatus);
 
         public CollectionMangaViewModel(Manga m) { Manga = m; }
     }

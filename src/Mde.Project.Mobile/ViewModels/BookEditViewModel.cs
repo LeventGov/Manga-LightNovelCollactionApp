@@ -1,4 +1,5 @@
-﻿using Mde.Project.Mobile.Core.Interfaces;
+﻿using Mde.Project.Mobile.Core.Helpers;
+using Mde.Project.Mobile.Core.Interfaces;
 using Mde.Project.Mobile.Core.Models;
 using System;
 using System.Collections.Generic;
@@ -67,9 +68,16 @@ namespace Mde.Project.Mobile.ViewModels
             {
                 if (_originalManga == null || string.IsNullOrWhiteSpace(_originalManga.PublicationStatus))
                     return StatusOptions.First();
-                return MapStatusFromApi(_originalManga.PublicationStatus);
+                return PublicationStatusHelper.ToNL(_originalManga.PublicationStatus);
             }
-            set { if (_originalManga != null) { _originalManga.PublicationStatus = MapStatusToApi(value); OnPropertyChanged(); } }
+            set
+            {
+                if (_originalManga != null)
+                {
+                    _originalManga.PublicationStatus = PublicationStatusHelper.ToApi(value);
+                    OnPropertyChanged();
+                }
+            }
         }
 
         public string TotalVolumes
@@ -269,7 +277,7 @@ namespace Mde.Project.Mobile.ViewModels
                 Title = info.Title;
                 Author = info.Author ?? "";
                 Type = string.IsNullOrWhiteSpace(info.Type) ? TypeOptions.First() : info.Type;
-                Status = string.IsNullOrWhiteSpace(info.PublicationStatus) ? StatusOptions.First() : MapStatusFromApi(info.PublicationStatus);
+                Status = string.IsNullOrWhiteSpace(info.PublicationStatus) ? StatusOptions.First() : PublicationStatusHelper.ToNL(info.PublicationStatus);
                 TotalVolumes = info.TotalVolumes > 0 ? info.TotalVolumes.ToString() : "0";
                 Description = info.Description ?? "";
                 GenreList.Clear();
@@ -375,26 +383,6 @@ namespace Mde.Project.Mobile.ViewModels
                 await Application.Current.MainPage.DisplayAlert("Fout", ErrorMessage, "OK");
             }
         }
-
-        private static string MapStatusFromApi(string status) =>
-            status switch
-            {
-                "RELEASING" => "Lopend",
-                "FINISHED" => "Voltooid",
-                "HIATUS" => "Pauze",
-                "CANCELLED" => "Geannuleerd",
-                _ => "Lopend"
-            };
-
-        private static string MapStatusToApi(string status) =>
-            status switch
-            {
-                "Lopend" => "RELEASING",
-                "Voltooid" => "FINISHED",
-                "Pauze" => "HIATUS",
-                "Geannuleerd" => "CANCELLED",
-                _ => "RELEASING"
-            };
 
         protected void OnPropertyChanged([CallerMemberName] string propertyName = null) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

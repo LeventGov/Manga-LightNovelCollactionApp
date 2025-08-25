@@ -1,4 +1,5 @@
-﻿using Mde.Project.Mobile.Core.Interfaces;
+﻿using Mde.Project.Mobile.Core.Helpers;
+using Mde.Project.Mobile.Core.Interfaces;
 using Mde.Project.Mobile.Core.Models;
 using System;
 using System.Collections.Generic;
@@ -28,7 +29,7 @@ namespace Mde.Project.Mobile.ViewModels
         public ObservableCollection<CollectionMangaViewModel> Filtered { get; } = new();
 
         public ObservableCollection<string> TypeOptions { get; } = new() { "Alle types", "Manga", "Light Novel" };
-        public ObservableCollection<string> StatusOptions { get; } = new() { "Alle statussen", "Lopend", "Voltooid" };
+        public ObservableCollection<string> StatusOptions { get; } = new() { "Alle statussen", "Lopend", "Voltooid", "Pauze", "Geannuleerd" };
         public ObservableCollection<string> SortOptions { get; } = new() { "Titel", "Auteur", "Status" };
 
         public string SearchQuery
@@ -105,7 +106,7 @@ namespace Mde.Project.Mobile.ViewModels
                 items = items.Where(m => m.Type == SelectedType);
 
             if (SelectedStatus != null && SelectedStatus != "Alle statussen")
-                items = items.Where(m => PublicationStatusToNL(m.PublicationStatus ?? "") == SelectedStatus);
+                items = items.Where(m => PublicationStatusHelper.ToNL(m.PublicationStatus ?? "") == SelectedStatus);
 
             items = SelectedSort switch
             {
@@ -118,21 +119,6 @@ namespace Mde.Project.Mobile.ViewModels
             Filtered.Clear();
             foreach (var item in items)
                 Filtered.Add(new CollectionMangaViewModel(item));
-        }
-
-        private static string PublicationStatusToNL(string status)
-        {
-            return status switch
-            {
-                "RELEASING" => "Lopend",
-                "NOT_YET_RELEASED" => "Lopend",
-                "FINISHED" => "Voltooid",
-                "CANCELLED" => "Geannuleerd",
-                "HIATUS" => "Pauze",
-                "Lopend" => "Lopend",
-                "Voltooid" => "Voltooid",
-                _ => "Onbekend"
-            };
         }
 
         protected void OnPropertyChanged([CallerMemberName] string propertyName = "")

@@ -1,4 +1,5 @@
-﻿using Mde.Project.Mobile.Core.Interfaces;
+﻿using Mde.Project.Mobile.Core.Helpers;
+using Mde.Project.Mobile.Core.Interfaces;
 using Mde.Project.Mobile.Core.Models;
 using System;
 using System.Collections.Generic;
@@ -26,7 +27,7 @@ namespace Mde.Project.Mobile.ViewModels
             set { _manga = value; OnPropertyChanged(); RefreshDisplayFields(); }
         }
 
-        public string StatusDisplay => MapStatus(Manga?.PublicationStatus ?? "");
+        public string StatusDisplay => PublicationStatusHelper.ToNL(Manga?.PublicationStatus ?? "");
         public string VolumeProgressDisplay => $"{OwnedCount}/{TotalCountDisplay}";
         public string ProgressPercentage => Progress > 0 ? $"({Progress:P1})" : "";
         public int OwnedCount => Manga?.OwnedVolumes?.Distinct().Count() ?? 0;
@@ -145,16 +146,6 @@ namespace Mde.Project.Mobile.ViewModels
                 await Shell.Current.GoToAsync("..");
             }
         }
-
-        private static string MapStatus(string apiStatus) =>
-            apiStatus switch
-            {
-                "RELEASING" or "NOT_YET_RELEASED" or "ONGOING" => "Lopend",
-                "FINISHED" or "ENDED" => "Voltooid",
-                "CANCELLED" => "Geannuleerd",
-                "HIATUS" => "Pauze",
-                _ => "Lopend"
-            };
 
         private void RefreshDisplayFields()
         {

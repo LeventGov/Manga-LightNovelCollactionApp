@@ -1,4 +1,5 @@
-﻿using Mde.Project.Mobile.Core.Interfaces;
+﻿using Mde.Project.Mobile.Core.Helpers;
+using Mde.Project.Mobile.Core.Interfaces;
 using Mde.Project.Mobile.Core.Models;
 using System;
 using System.Collections.Generic;
@@ -106,8 +107,7 @@ namespace Mde.Project.Mobile.ViewModels
                 Author = info.Author ?? "";
                 Type = TypeOptions.Contains(info.Type) ? info.Type : "Manga";
                 TotalVolumes = info.TotalVolumes == 0 ? 0 : (info.TotalVolumes != 0 ? info.TotalVolumes : 0);
-                PublicationStatus = StatusOptions.FirstOrDefault(
-                x => string.Equals(x, MapStatus(info.PublicationStatus), StringComparison.OrdinalIgnoreCase)) ?? StatusOptions[0];
+                PublicationStatus = PublicationStatusHelper.ToNL(info.PublicationStatus);
                 Description = CleanDescription(info.Description);
                 Genres = info.Genres ?? new List<string>();
                 if (!string.IsNullOrWhiteSpace(info.CoverUrl) && string.IsNullOrWhiteSpace(CoverUrl))
@@ -141,18 +141,6 @@ namespace Mde.Project.Mobile.ViewModels
                         OwnedVolumesString = string.Join(",", Enumerable.Range(1, TotalOwned));
                     }
                 }
-            }
-        }
-
-        private string MapStatus(string apiStatus)
-        {
-            switch (apiStatus)
-            {
-                case "RELEASING": return "Lopend";
-                case "FINISHED": return "Voltooid";
-                case "PAUSED": return "Pauze";
-                case "CANCELLED": return "Geannuleerd";
-                default: return "Lopend";
             }
         }
 
@@ -267,7 +255,7 @@ namespace Mde.Project.Mobile.ViewModels
                     Title = Title,
                     Type = Type,
                     Author = Author,
-                    PublicationStatus = PublicationStatus,
+                    PublicationStatus = PublicationStatusHelper.ToApi(PublicationStatus),
                     TotalVolumes = TotalVolumes,
                     Rating = Rating,
                     CoverUrl = CoverUrl,
@@ -317,6 +305,7 @@ namespace Mde.Project.Mobile.ViewModels
             Description = string.Empty;
             IsComplete = false;
             ErrorMessage = string.Empty;
+            Genres = new List<string>();
         }
 
         private void ClearAllButTitle()
@@ -333,6 +322,7 @@ namespace Mde.Project.Mobile.ViewModels
             Description = string.Empty;
             IsComplete = false;
             ErrorMessage = string.Empty;
+            Genres = new List<string>();
         }
 
 
