@@ -363,8 +363,16 @@ namespace Mde.Project.Mobile.ViewModels
                 return;
             }
 
+            _originalManga.Title = this.Title;
+            _originalManga.Author = this.Author;
+            _originalManga.Description = this.Description;
+            _originalManga.Type = this.Type;
+            _originalManga.PublicationStatus = PublicationStatusHelper.ToApi(this.Status);
+            _originalManga.TotalVolumes = int.TryParse(this.TotalVolumes, out int tv) ? tv : 0;
+            _originalManga.Rating = int.TryParse(this.Rating, out int r) ? Math.Clamp(r, 0, 5) : 0;
+            _originalManga.IsComplete = this.IsComplete;
+            _originalManga.Notes = this.Notes;
             _originalManga.Genres = GenreList.ToList();
-            _originalManga.Description = Description;
 
             bool confirm = await Application.Current.MainPage.DisplayAlert(
                 "Bevestigen",
