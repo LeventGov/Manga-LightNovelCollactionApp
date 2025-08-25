@@ -27,6 +27,7 @@ namespace Mde.Project.Mobile.ViewModels
         private string _notes = string.Empty;
         private string _errorMessage = string.Empty;
         private int _totalVolumes;
+        private int _totalOwned;
         private int _rating;
         private bool _isComplete;
         private string _description = string.Empty;
@@ -47,6 +48,7 @@ namespace Mde.Project.Mobile.ViewModels
         public string Notes { get => _notes; set => SetProperty(ref _notes, value); }
         public string ErrorMessage { get => _errorMessage; set { SetProperty(ref _errorMessage, value); OnPropertyChanged(nameof(HasError)); } }
         public int TotalVolumes { get => _totalVolumes; set => SetProperty(ref _totalVolumes, value); }
+        public int TotalOwned { get => _totalOwned; set => SetProperty(ref _totalOwned, value); }
         public int Rating { get => _rating; set => SetProperty(ref _rating, value); }
         public bool IsComplete { get => _isComplete; set => SetProperty(ref _isComplete, value); }
         public string Description { get => _description; set => SetProperty(ref _description, value); }
@@ -59,9 +61,7 @@ namespace Mde.Project.Mobile.ViewModels
         public ICommand AddCommand { get; }
         public ICommand CancelCommand { get; }
 
-        public AddItemViewModel(
-            IAniListService aniListService,
-            ICollectionService collectionService)
+        public AddItemViewModel(IAniListService aniListService, ICollectionService collectionService)
         {
             _aniListService = aniListService;
             _collectionService = collectionService;
@@ -98,6 +98,7 @@ namespace Mde.Project.Mobile.ViewModels
                 Title = info.Title ?? "";
                 Author = info.Author ?? "";
                 Type = info.Type ?? "Manga";
+                TotalVolumes = info.TotalVolumes == 0 ? 0 : (info.TotalVolumes != 0 ? info.TotalVolumes : 0);
                 PublicationStatus = info.PublicationStatus ?? "";
                 Description = CleanDescription(info.Description);
                 if (!string.IsNullOrWhiteSpace(info.CoverUrl) && string.IsNullOrWhiteSpace(CoverUrl))
@@ -187,15 +188,22 @@ namespace Mde.Project.Mobile.ViewModels
                 return;
             }
 
-            if (TotalVolumes <= 0)
+            if (TotalOwned <= 0)
             {
-                ErrorMessage = "Vul een geldige waarde in voor totaal volumes.";
+                ErrorMessage = "Vul een geldige waarde in voor totaal.";
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(OwnedVolumesString))
             {
-                ErrorMessage = "Vul minstens één volume in.";
+                ErrorMessage = "Vul de volumes in.";
+                return;
+            }
+
+            var ownedVolumesList = ParseOwnedVolumes();
+            if (TotalOwned != ownedVolumesList.Count)
+            {
+                ErrorMessage = "Het totaal in bezit komt niet overeen met het aantal volumes dat je hebt ingevuld.";
                 return;
             }
 
@@ -210,7 +218,7 @@ namespace Mde.Project.Mobile.ViewModels
                     TotalVolumes = TotalVolumes,
                     Rating = Rating,
                     CoverUrl = CoverUrl,
-                    OwnedVolumes = ParseOwnedVolumes(),
+                    OwnedVolumes = ownedVolumesList,
                     IsComplete = IsComplete,
                     Notes = Notes,
                     Description = Description
@@ -236,7 +244,6 @@ namespace Mde.Project.Mobile.ViewModels
             return OwnedVolumesString.Split(',', StringSplitOptions.RemoveEmptyEntries)
                .Select(s => int.TryParse(s.Trim(), out int val) ? val : -1)
                .Where(x => x > 0)
-               .Distinct()
                .ToList();
         }
 
@@ -247,6 +254,7 @@ namespace Mde.Project.Mobile.ViewModels
             Author = string.Empty;
             PublicationStatus = string.Empty;
             TotalVolumes = 0;
+            TotalOwned = 0;
             Rating = 0;
             CoverUrl = string.Empty;
             CoverImagePreview = string.Empty;

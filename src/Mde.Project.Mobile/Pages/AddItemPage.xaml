@@ -14,9 +14,9 @@
             <Entry Text="{Binding Title}" Placeholder="Bijv. One Piece"
                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
-            <Label Text="Totaal Volumes (verplicht)" FontSize="12"
+            <Label Text="Totaal in bezit (verplicht)" FontSize="12"
                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
-            <Entry Text="{Binding TotalVolumes}" Keyboard="Numeric" Placeholder="108"
+            <Entry Text="{Binding TotalOwned}" Keyboard="Numeric" Placeholder="108"
                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
             <Button Text="AniList" Command="{Binding AniListFillCommand}"
