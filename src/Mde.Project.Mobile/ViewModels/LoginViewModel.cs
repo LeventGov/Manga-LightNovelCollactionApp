@@ -48,7 +48,7 @@ namespace Mde.Project.Mobile.ViewModels
             _authService = authService;
             _shell = shell;
             LoginCommand = new Command(async () => await LoginAsync());
-            GoToRegisterCommand = new Command(async () => await Shell.Current.GoToAsync("//RegisterPage"));
+            GoToRegisterCommand = new Command(async () => await Shell.Current.GoToAsync("RegisterPage"));
         }
 
         private async System.Threading.Tasks.Task LoginAsync()
