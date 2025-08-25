@@ -325,7 +325,6 @@ namespace Mde.Project.Mobile.ViewModels
             Type = "Manga";
             PublicationStatus = string.Empty;
             TotalVolumes = 0;
-            TotalOwned = 0;
             Rating = 0;
             CoverUrl = string.Empty;
             CoverImagePreview = string.Empty;

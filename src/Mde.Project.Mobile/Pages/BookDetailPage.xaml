@@ -52,7 +52,7 @@
                         <HorizontalStackLayout>
                             <Label Text="Totaal Volumes:" WidthRequest="110"
                                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
-                            <Label Text="{Binding Manga.TotalVolumes}" 
+                            <Label Text="{Binding TotalCountDisplay}" 
                                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
                         </HorizontalStackLayout>
                         <HorizontalStackLayout>

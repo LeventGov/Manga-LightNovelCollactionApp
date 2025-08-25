@@ -27,12 +27,12 @@ namespace Mde.Project.Mobile.ViewModels
         }
 
         public string StatusDisplay => MapStatus(Manga?.PublicationStatus ?? "");
-        public string VolumeProgressDisplay => $"{OwnedCount}/{TotalCount}";
+        public string VolumeProgressDisplay => $"{OwnedCount}/{TotalCountDisplay}";
         public string ProgressPercentage => Progress > 0 ? $"({Progress:P1})" : "";
         public int OwnedCount => Manga?.OwnedVolumes?.Distinct().Count() ?? 0;
         public string TotalCountDisplay => (Manga?.TotalVolumes ?? 0) > 0 ? Manga.TotalVolumes.ToString() : "-";
         public int TotalCount => Manga?.TotalVolumes ?? 0;
-        public double Progress => TotalCount > 0 ? (double)OwnedCount / TotalCount : (Manga?.IsComplete == true ? 1 : 0);
+        public double Progress => (Manga?.TotalVolumes ?? 0) > 0 ? (double)OwnedCount / Manga.TotalVolumes : (Manga?.IsComplete == true ? 1 : 0);
 
         public string GenresDisplay
         {
@@ -162,12 +162,14 @@ namespace Mde.Project.Mobile.ViewModels
             OnPropertyChanged(nameof(VolumeProgressDisplay));
             OnPropertyChanged(nameof(OwnedCount));
             OnPropertyChanged(nameof(TotalCount));
+            OnPropertyChanged(nameof(TotalCountDisplay));
             OnPropertyChanged(nameof(Progress));
             OnPropertyChanged(nameof(OwnedVolumesDisplay));
             OnPropertyChanged(nameof(MissingVolumesDisplay));
             OnPropertyChanged(nameof(DuplicatesDisplay));
             OnPropertyChanged(nameof(NotesDisplay));
             OnPropertyChanged(nameof(ProgressPercentage));
+            OnPropertyChanged(nameof(GenresDisplay));
         }
 
         protected void OnPropertyChanged([CallerMemberName] string propertyName = null) =>
