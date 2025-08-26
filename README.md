@@ -43,7 +43,8 @@ Voor testdoeleinden kan je inloggen met:
 De app maakt gebruik van:  
 
 - **Firebase Authentication** → voor login & registratie  
-- **AniList API** → om series en metadata (zoals covers en titels) automatisch op te halen  
+- **AniList API** → om series en metadata (zoals covers en titels) automatisch op te halen al is deze niet zo goed als verwacht,
+ maar doet het wel wat nodig is voor dit doel met nu en dan een fout (bij ivoegen van naam serie kan het soms een andere geven)
 
 ### Database
 

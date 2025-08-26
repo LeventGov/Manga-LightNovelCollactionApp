@@ -32,6 +32,16 @@
                                    VerticalTextAlignment="Start"
                                    HorizontalOptions="FillAndExpand"/>
                         </Grid>
+                        <VerticalStackLayout Spacing="4" Margin="0,6,0,0">
+                            <Label Text="Beschrijving:" 
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" 
+                                   FontAttributes="Bold"/>
+                            <Label Text="{Binding Manga.Description}"
+                                   TextColor="{AppThemeBinding Light=DimGray, Dark=LightGray}"
+                                   LineBreakMode="WordWrap"
+                                   HorizontalOptions="FillAndExpand"
+                                   FontSize="13"/>
+                        </VerticalStackLayout>
                         <HorizontalStackLayout>
                             <Label Text="Auteur:" WidthRequest="110"
                                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
