@@ -13,29 +13,32 @@ namespace Mde.Project.Mobile.Core.Services
     {
         private readonly HttpClient _http = new HttpClient();
 
-        public async Task<List<Manga>> SearchMangaAsync(string searchTitle)
+        public async Task<List<Manga>> SearchBookAsync(string searchTitle, string type)
         {
             var query = @"
                 query ($search: String) {
-                  Media(search: $search, type: MANGA) {
-                    id
-                    title { romaji english native }
-                    description
-                    coverImage { large }
-                    staff {
-                      edges {
-                        role
-                        node { name { full } }
+                  Page(perPage: 5) {
+                    media(search: $search, type: MANGA) {
+                      id
+                      title { romaji english native }
+                      description(asHtml: false)
+                      coverImage { large }
+                      staff {
+                        edges {
+                          role
+                          node { name { full } }
+                        }
                       }
+                      volumes
+                      genres
+                      status
+                      format
                     }
-                    volumes
-                    genres
-                    status
-                    type
                   }
                 }";
 
-            var payload = JsonSerializer.Serialize(new { query, variables = new { search = searchTitle } });
+            var variables = new { search = searchTitle };
+            var payload = JsonSerializer.Serialize(new { query, variables });
 
             try
             {
@@ -43,60 +46,65 @@ namespace Mde.Project.Mobile.Core.Services
                     new StringContent(payload, Encoding.UTF8, "application/json"));
 
                 if (!resp.IsSuccessStatusCode)
-                {
                     return new();
-                }
 
                 var json = await resp.Content.ReadAsStringAsync();
                 using var doc = JsonDocument.Parse(json);
 
                 if (!doc.RootElement.TryGetProperty("data", out var data))
-                {
                     return new();
-                }
 
-                if (!data.TryGetProperty("Media", out var media) || media.ValueKind == JsonValueKind.Null)
-                {
+                if (!data.TryGetProperty("Page", out var page) || page.ValueKind == JsonValueKind.Null)
                     return new();
-                }
 
-                var genElem = media.GetProperty("genres");
-                var genres = genElem.ValueKind == JsonValueKind.Array
-                    ? genElem.EnumerateArray().Select(g => g.GetString()).Where(g => g != null).ToList()
-                    : new List<string>();
+                if (!page.TryGetProperty("media", out var mediaArray) || mediaArray.ValueKind != JsonValueKind.Array)
+                    return new();
 
-                string author = "";
-                if (media.TryGetProperty("staff", out var staffNode) && staffNode.TryGetProperty("edges", out var staffEdges))
+                var result = new List<Manga>();
+
+                foreach (var media in mediaArray.EnumerateArray())
                 {
-                    foreach (var edge in staffEdges.EnumerateArray())
+                    var format = media.TryGetProperty("format", out var formatElem) ? formatElem.GetString() ?? "" : "";
+
+                    if (!(string.Equals(format, "MANGA", StringComparison.OrdinalIgnoreCase) ||
+                          string.Equals(format, "NOVEL", StringComparison.OrdinalIgnoreCase)))
+                        continue;
+
+                    var genElem = media.GetProperty("genres");
+                    var genres = genElem.ValueKind == JsonValueKind.Array
+                        ? genElem.EnumerateArray().Select(g => g.GetString()).Where(g => g != null).ToList()
+                        : new List<string>();
+
+                    string author = "";
+                    if (media.TryGetProperty("staff", out var staffNode) && staffNode.TryGetProperty("edges", out var staffEdges))
                     {
-                        var role = edge.GetProperty("role").GetString() ?? "";
-                        if (role.Contains("Original Story"))
+                        foreach (var edge in staffEdges.EnumerateArray())
                         {
-                            author = edge.GetProperty("node").GetProperty("name").GetProperty("full").GetString() ?? "";
-                            break;
+                            var role = edge.GetProperty("role").GetString() ?? "";
+                            if (role.Contains("Original Story"))
+                            {
+                                author = edge.GetProperty("node").GetProperty("name").GetProperty("full").GetString() ?? "";
+                                break;
+                            }
+                        }
+                        if (string.IsNullOrEmpty(author))
+                        {
+                            var firstEdge = staffEdges.EnumerateArray().FirstOrDefault();
+                            if (firstEdge.ValueKind != JsonValueKind.Undefined)
+                                author = firstEdge.GetProperty("node").GetProperty("name").GetProperty("full").GetString() ?? "";
                         }
                     }
-                    if (string.IsNullOrEmpty(author))
-                    {
-                        var firstEdge = staffEdges.EnumerateArray().FirstOrDefault();
-                        if (firstEdge.ValueKind != JsonValueKind.Undefined)
-                            author = firstEdge.GetProperty("node").GetProperty("name").GetProperty("full").GetString() ?? "";
-                    }
-                }
 
-                int totalVolumes = 0;
-                if (media.TryGetProperty("volumes", out var volsElem) && volsElem.ValueKind == JsonValueKind.Number)
-                    totalVolumes = volsElem.GetInt32();
+                    int totalVolumes = 0;
+                    if (media.TryGetProperty("volumes", out var volsElem) && volsElem.ValueKind == JsonValueKind.Number)
+                        totalVolumes = volsElem.GetInt32();
 
-                var titleNode = media.GetProperty("title");
-                var titleEnglish = titleNode.TryGetProperty("english", out var eng) && eng.ValueKind != JsonValueKind.Null ? eng.GetString() : null;
-                var titleRomaji = titleNode.TryGetProperty("romaji", out var rom) && rom.ValueKind != JsonValueKind.Null ? rom.GetString() : null;
-                string title = !string.IsNullOrWhiteSpace(titleEnglish) ? titleEnglish : titleRomaji ?? "";
+                    var titleNode = media.GetProperty("title");
+                    var titleEnglish = titleNode.TryGetProperty("english", out var eng) && eng.ValueKind != JsonValueKind.Null ? eng.GetString() : null;
+                    var titleRomaji = titleNode.TryGetProperty("romaji", out var rom) && rom.ValueKind != JsonValueKind.Null ? rom.GetString() : null;
+                    string title = !string.IsNullOrWhiteSpace(titleEnglish) ? titleEnglish : titleRomaji ?? "";
 
-                return new List<Manga>
-                {
-                    new Manga
+                    result.Add(new Manga
                     {
                         Title = title,
                         Description = media.TryGetProperty("description", out var desc) ? desc.GetString() ?? "" : "",
@@ -105,9 +113,11 @@ namespace Mde.Project.Mobile.Core.Services
                         TotalVolumes = totalVolumes,
                         Genres = genres,
                         PublicationStatus = media.TryGetProperty("status", out var stat) ? stat.GetString() ?? "" : "",
-                        Type = media.TryGetProperty("type", out var typ) ? typ.GetString() ?? "" : ""
-                    }
-                };
+                        Type = MapFormatToType(format)
+                    });
+                }
+
+                return result;
             }
             catch
             {
@@ -115,14 +125,14 @@ namespace Mde.Project.Mobile.Core.Services
             }
         }
 
-        public async Task<Manga?> GetMangaDetailsAsync(int anilistId)
+        public async Task<Manga?> GetBookDetailsAsync(int anilistId, string type)
         {
             var query = @"
                 query ($id: Int) {
-                  Media(id: $id) {
+                  Media(id: $id, type: MANGA) {
                     id
                     title { romaji english native }
-                    description
+                    description(asHtml: false)
                     coverImage { large }
                     staff {
                       edges {
@@ -133,7 +143,7 @@ namespace Mde.Project.Mobile.Core.Services
                     volumes
                     genres
                     status
-                    type
+                    format
                   }
                 }";
             var variables = new { id = anilistId };
@@ -146,10 +156,7 @@ namespace Mde.Project.Mobile.Core.Services
                     new StringContent(requestBody, Encoding.UTF8, "application/json")
                 );
 
-                if (!resp.IsSuccessStatusCode)
-                {
-                    return null;
-                }
+                if (!resp.IsSuccessStatusCode) return null;
 
                 var json = await resp.Content.ReadAsStringAsync();
                 using var doc = JsonDocument.Parse(json);
@@ -191,6 +198,8 @@ namespace Mde.Project.Mobile.Core.Services
                 var titleRomaji = titleNode.TryGetProperty("romaji", out var rom) && rom.ValueKind != JsonValueKind.Null ? rom.GetString() : null;
                 string title = !string.IsNullOrWhiteSpace(titleEnglish) ? titleEnglish : titleRomaji ?? "";
 
+                var format = media.TryGetProperty("format", out var formatElem) ? formatElem.GetString() ?? "" : "";
+
                 return new Manga
                 {
                     Title = title,
@@ -200,7 +209,7 @@ namespace Mde.Project.Mobile.Core.Services
                     TotalVolumes = totalVolumes,
                     Genres = genres,
                     PublicationStatus = media.TryGetProperty("status", out var stat) ? stat.GetString() ?? "" : "",
-                    Type = media.TryGetProperty("type", out var typ) ? typ.GetString() ?? "" : ""
+                    Type = MapFormatToType(format)
                 };
             }
             catch
@@ -267,6 +276,15 @@ namespace Mde.Project.Mobile.Core.Services
             {
                 return new();
             }
+        }
+
+        private string MapFormatToType(string format)
+        {
+            if (string.Equals(format, "NOVEL", StringComparison.OrdinalIgnoreCase))
+                return "Light Novel";
+            if (string.Equals(format, "MANGA", StringComparison.OrdinalIgnoreCase))
+                return "Manga";
+            return "Manga";
         }
     }
 }
