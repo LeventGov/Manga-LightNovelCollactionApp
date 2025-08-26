@@ -17,6 +17,7 @@ namespace Mde.Project.Mobile.ViewModels
         private string _email = string.Empty;
         private string _password = string.Empty;
         private string _errorMessage = string.Empty;
+        private readonly AppShell _appShell;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -41,9 +42,10 @@ namespace Mde.Project.Mobile.ViewModels
         public ICommand RegisterCommand { get; }
         public ICommand GoToLoginCommand { get; }
 
-        public RegisterViewModel(IFirebaseAuthService authService)
+        public RegisterViewModel(IFirebaseAuthService authService, AppShell appShell)
         {
             _authService = authService;
+            _appShell = appShell;
             RegisterCommand = new Command(async () => await RegisterAsync());
             GoToLoginCommand = new Command(async () => await Shell.Current.GoToAsync("//LoginPage"));
         }
@@ -58,6 +60,7 @@ namespace Mde.Project.Mobile.ViewModels
                 if (string.IsNullOrEmpty(userId))
                     ErrorMessage = "Registratie mislukt. Probeer een ander e-mail adres!";
                 else
+                    await _appShell.SetMenuAsync();
                     await Shell.Current.GoToAsync("//LoginPage");
             }
             catch

@@ -45,6 +45,7 @@ namespace Mde.Project.Mobile
             builder.Services.AddSingleton<IImportExportService, ImportExportService>();
             builder.Services.AddSingleton<IStatsService, StatsService>();
             builder.Services.AddSingleton<IFirebaseAuthService, FirebaseAuthService>();
+            builder.Services.AddSingleton<IUserProfileService, UserProfileService>();
 
             builder.Services.AddSingleton<AppShell>();
             builder.Services.AddSingleton<App>();
@@ -54,13 +55,17 @@ namespace Mde.Project.Mobile
                 new LoginViewModel(
                     provider.GetRequiredService<IFirebaseAuthService>(),
                     provider.GetRequiredService<AppShell>()));
-            builder.Services.AddTransient<RegisterViewModel>();
+            builder.Services.AddTransient<RegisterViewModel>(provider =>
+                new RegisterViewModel(
+                    provider.GetRequiredService<IFirebaseAuthService>(),
+                    provider.GetRequiredService<AppShell>()));
             builder.Services.AddTransient<AddItemViewModel>();
             builder.Services.AddTransient<CollectionViewModel>();
             builder.Services.AddTransient<StatsViewModel>();
             builder.Services.AddTransient<BookDetailViewModel>();
             builder.Services.AddTransient<BookEditViewModel>();
             builder.Services.AddTransient<ImportExportViewModel>();
+            builder.Services.AddTransient<ProfilePageViewModel>();
 
             builder.Services.AddTransient<Mde.Project.Mobile.Pages.MainPage>();
             builder.Services.AddTransient<LoginPage>();
@@ -71,6 +76,7 @@ namespace Mde.Project.Mobile
             builder.Services.AddTransient<BookDetailPage>();
             builder.Services.AddTransient<BookEditPage>();
             builder.Services.AddTransient<ImportExportPage>();
+            builder.Services.AddTransient<ProfilePage>();
 
             return builder.Build();
         }

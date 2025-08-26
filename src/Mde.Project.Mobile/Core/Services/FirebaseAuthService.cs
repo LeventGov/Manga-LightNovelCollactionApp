@@ -79,5 +79,36 @@ namespace Mde.Project.Mobile.Core.Services
 
         public async Task<bool> IsUserLoggedInAsync() =>
             !string.IsNullOrEmpty(await GetCurrentUserIdAsync());
+
+        public async Task<bool> ChangePasswordAsync(string newPassword)
+        {
+            try
+            {
+                if (_client.User == null)
+                    return false;
+                await _client.User.ChangePasswordAsync(newPassword);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task<bool> DeleteAccountAsync()
+        {
+            try
+            {
+                if (_client.User == null)
+                    return false;
+                await _client.User.DeleteAsync();
+                SecureStorage.Remove("UserUid");
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
     }
 }

@@ -16,6 +16,10 @@ namespace Mde.Project.Mobile
             Routing.RegisterRoute("BookEditPage", typeof(Mde.Project.Mobile.Pages.BookEditPage));
             Routing.RegisterRoute("ImportExportPage", typeof(ImportExportPage));
             Routing.RegisterRoute("RegisterPage", typeof(RegisterPage));
+            Routing.RegisterRoute("ProfilePage", typeof(ProfilePage));
+            Routing.RegisterRoute("LoginPage", typeof(LoginPage));
+
+
             _services = services;
             _authService = services.GetRequiredService<IFirebaseAuthService>();
 
@@ -137,6 +141,23 @@ namespace Mde.Project.Mobile
                         }
                     };
                     Items.Add(importExport);
+
+                    var profiel = new FlyoutItem
+                    {
+                        Title = "Profiel",
+                        Icon = "profile.png",
+                        Items =
+                        {
+                            new ShellContent
+                            {
+                                Title = "Gebruikersprofiel",
+                                ContentTemplate = new DataTemplate(() =>
+                                    new Mde.Project.Mobile.Pages.ProfilePage(_services.GetRequiredService<ProfilePageViewModel>())),
+                                Route = "ProfilePage"
+                            }
+                        }
+                    };
+                    Items.Add(profiel);
 
                     var logout = new MenuItem
                     {
