@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Mde.Project.Mobile.Core.Models;
 using Mde.Project.Mobile.Core.Interfaces;
+using static Mde.Project.Mobile.Core.Helpers.PublicationStatusHelper;
 
 namespace Mde.Project.Mobile.Core.Services
 {
@@ -12,18 +13,64 @@ namespace Mde.Project.Mobile.Core.Services
     {
         public SeriesStats CalculateStats(List<Manga> collection)
         {
+            int totalVolumes = collection.Sum(m => m.TotalVolumes);
+            int ownedVolumes = collection.Sum(m => (m.OwnedVolumes?.Count ?? 0));
+            int missingVolumes = collection.Sum(m =>
+            {
+                if (IsFinished(m.PublicationStatus))
+                {
+                    var owned = m.OwnedVolumes?.Count ?? 0;
+                    return m.TotalVolumes > 0 ? m.TotalVolumes - owned : 0;
+                }
+                return (m.TotalVolumes == 0) ? 1 : Math.Max(1, m.TotalVolumes - (m.OwnedVolumes?.Count ?? 0));
+            });
+            int completeSeries = collection.Count(m => m.IsComplete);
+            int mangaCount = collection.Count(m => m.Type == "Manga");
+            int lightNovelCount = collection.Count(m => m.Type == "Light Novel");
+            int totalSeries = collection.Count;
+
+            int statusVoltooid = collection.Count(m => IsFinished(m.PublicationStatus));
+            int statusLopend = collection.Count(m => ToNL(m.PublicationStatus) == "Lopend");
+            int statusPauze = collection.Count(m => ToNL(m.PublicationStatus) == "Pauze");
+
+            var ratings = collection.Select(m => m.Rating).Where(r => r > 0).ToList();
+            double avgRating = ratings.Count > 0 ? ratings.Average() : 0;
+
+            double percentCompleted = (totalSeries > 0) ? (double)completeSeries / totalSeries * 100 : 0;
+
+            var largest = collection
+                .GroupBy(m => m.Title)
+                .Select(g => new SeriesStats.LargestSerie
+                {
+                    Title = g.Key,
+                    Owned = g.Sum(x => x.OwnedVolumes?.Count ?? 0)
+                })
+                .OrderByDescending(x => x.Owned)
+                .Take(5)
+                .ToList();
+
+            var recent = collection
+                .OrderByDescending(m => m.Id)
+                .Take(5)
+                .ToList();
+
             return new SeriesStats
             {
-                MangaCount = collection.Count(m => m.Type == "Manga"),
-                LightNovelCount = collection.Count(m => m.Type == "Light Novel"),
-                CompletedSeries = collection.Count(m => m.IsComplete),
-                MissingVolumes = collection.Sum(m => m.TotalVolumes - (m.OwnedVolumes?.Count ?? 0)),
-                MostOwnedSeries = collection
-                    .GroupBy(m => m.Title)
-                    .OrderByDescending(g => g.Count())
-                    .Take(3)
-                    .Select(g => g.Key)
-                    .ToList()
+                MangaCount = mangaCount,
+                LightNovelCount = lightNovelCount,
+                CompletedSeries = completeSeries,
+                TotalSeries = totalSeries,
+                TotalVolumes = totalVolumes,
+                OwnedVolumes = ownedVolumes,
+                MissingVolumes = missingVolumes,
+                PercentCompleted = percentCompleted,
+                AverageRating = avgRating,
+                StatusLopend = statusLopend,
+                StatusVoltooid = statusVoltooid,
+                StatusPauze = statusPauze,
+                LargestSeries = largest,
+                RecentAdded = recent,
+                MostOwnedSeries = GetMostOwnedSeries(collection)
             };
         }
 
@@ -38,10 +85,13 @@ namespace Mde.Project.Mobile.Core.Services
         {
             return collection
                 .GroupBy(m => m.Title)
-                .OrderByDescending(g => g.Count())
+                .OrderByDescending(g => g.Sum(m => m.OwnedVolumes?.Count ?? 0))
                 .Take(topN)
                 .Select(g => g.Key)
                 .ToList();
         }
+
+        private static bool IsFinished(string status) =>
+            status == "FINISHED" || status == "Voltooid";
     }
 }

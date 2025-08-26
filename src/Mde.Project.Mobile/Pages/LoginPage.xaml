@@ -1,0 +1,35 @@
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewmodels="clr-namespace:Mde.Project.Mobile.ViewModels"
+    x:Class="Mde.Project.Mobile.Pages.LoginPage"
+    x:DataType="viewmodels:LoginViewModel"
+    Title="Inloggen"
+    Shell.TabBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="30" Spacing="18">
+            <Label Text="Welkom terug" FontSize="28" FontAttributes="Bold" HorizontalOptions="Center"/>
+            <Entry Placeholder="E-mail" Text="{Binding Email}" Keyboard="Email"/>
+            <Entry Placeholder="Wachtwoord" Text="{Binding Password}" IsPassword="True"/>
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" />
+
+            <Button Text="Inloggen"
+                    Command="{Binding LoginCommand}" 
+                    IsEnabled="True" />
+
+            <VerticalStackLayout HorizontalOptions="Center" Spacing="4" Margin="0,24,0,0">
+                <Label Text="Nog geen account?" FontSize="13" HorizontalOptions="Center"/>
+                <Button 
+                    Text="Registreer"
+                    Command="{Binding GoToRegisterCommand}"
+                    FontSize="13"
+                    Padding="6,0"
+                    BackgroundColor="Transparent"
+                    TextColor="#0077ff"
+                    HorizontalOptions="Center"
+                />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

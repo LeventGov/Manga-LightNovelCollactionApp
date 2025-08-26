@@ -1,0 +1,119 @@
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Mde.Project.Mobile.Pages.CollectionPage"
+    Title="Collectie"
+    BackgroundColor="{AppThemeBinding Light=#F0F0F0, Dark=#121212}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="10" Spacing="14">
+
+            <!-- Filter en sortering -->
+            <Frame BorderColor="{AppThemeBinding Light=#ebeef2, Dark=#2c2c2c}" 
+                   CornerRadius="15" 
+                   BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}" 
+                   Padding="14">
+                <VerticalStackLayout Spacing="12">
+                    <Entry Text="{Binding SearchQuery}" 
+                           Placeholder="Zoek op titel of auteur..." 
+                           TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    <Grid ColumnDefinitions="*,*,*,*">
+                        <Picker Grid.Column="0" ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType}" 
+                                TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        <Picker Grid.Column="1" ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}" 
+                                TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        <Picker Grid.Column="2" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" 
+                                TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        <Button Grid.Column="3" Text="Reset" Command="{Binding ResetFilterCommand}" 
+                                TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    </Grid>
+                    <HorizontalStackLayout HorizontalOptions="End" Spacing="10">
+                        <Button Command="{Binding ToggleViewCommand}" Text="Grid weergave" 
+                                BackgroundColor="{AppThemeBinding Light=#4388F6, Dark=#3b82f6}" 
+                                TextColor="White" FontSize="14" Padding="12,8"
+                                IsVisible="{Binding UseGridView, Converter={StaticResource InverseBoolConverter}}"/>
+                        <Button Command="{Binding ToggleViewCommand}" Text="Lijst weergave" 
+                                BackgroundColor="{AppThemeBinding Light=#4388F6, Dark=#3b82f6}" 
+                                TextColor="White" FontSize="14" Padding="12,8"
+                                IsVisible="{Binding UseGridView}"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- GRID VIEW -->
+            <CollectionView ItemsSource="{Binding Filtered}" IsVisible="{Binding UseGridView}" SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical" Span="2" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame CornerRadius="15" Padding="12" Margin="4" 
+                               BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}">
+                            <VerticalStackLayout Spacing="8">
+                                <Image Source="{Binding CoverUrl}" HeightRequest="130" WidthRequest="95" Margin="0,0,0,12"/>
+                                <Label Text="{Binding Title}" 
+                                       FontAttributes="Bold" 
+                                       TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
+                                <HorizontalStackLayout Spacing="6">
+                                    <Frame CornerRadius="6" BackgroundColor="#212334" Padding="0" HasShadow="False">
+                                        <Label Text="{Binding Type}" FontSize="11" TextColor="White" Padding="7,2"/>
+                                    </Frame>
+                                    <Frame CornerRadius="7" BackgroundColor="{AppThemeBinding Light=#EAF6E3, Dark=#1F3713}" Padding="0" HasShadow="False" IsVisible="{Binding IsComplete}">
+                                        <Label Text="✔" FontSize="11" TextColor="{AppThemeBinding Light=Green, Dark=#44bb44}" Padding="6,1"/>
+                                    </Frame>
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding VolumesDisplay}" FontSize="12" 
+                                       TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
+                            </VerticalStackLayout>
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToDetailsCommand}" CommandParameter="{Binding Manga.Id}" />
+                            </Frame.GestureRecognizers>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- LIST VIEW -->
+            <CollectionView ItemsSource="{Binding Filtered}" IsVisible="{Binding UseGridView, Converter={StaticResource InverseBoolConverter}}" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Margin="0,0,0,12" CornerRadius="15" Padding="10" 
+                               BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="15">
+                                <Image Source="{Binding CoverUrl}" WidthRequest="40" HeightRequest="55" VerticalOptions="Start"/>
+                                <StackLayout Grid.Column="1" Margin="15,0,0,0" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" 
+                                           TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
+                                    <Label Text="{Binding Author}" FontSize="12" 
+                                           TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}"/>
+                                    <HorizontalStackLayout Spacing="4">
+                                        <Frame CornerRadius="6" BackgroundColor="#212334" Padding="0" HasShadow="False">
+                                            <Label Text="{Binding Type}" FontSize="11" TextColor="White" Padding="7,2"/>
+                                        </Frame>
+                                        <Frame CornerRadius="7" BackgroundColor="{AppThemeBinding Light=#EAF6E3, Dark=#1F3713}" Padding="0" HasShadow="False" IsVisible="{Binding IsComplete}">
+                                            <Label Text="✔ Complete" FontSize="11" TextColor="{AppThemeBinding Light=Green, Dark=#44bb44}" Padding="6,1"/>
+                                        </Frame>
+                                    </HorizontalStackLayout>
+                                    <Grid ColumnDefinitions="Auto,Auto" Margin="0,4,0,0" ColumnSpacing="8">
+                                        <Label Text="Status:" FontSize="11"
+                                               TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
+                                        <Label Grid.Column="1" Text="{Binding StatusDisplay}" FontSize="11" FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=Black, Dark=White}" Margin="8,0,0,0"/>
+                                    </Grid>
+                                </StackLayout>
+                                <Label Grid.Column="2" Text="{Binding VolumesDisplay}" FontSize="11" 
+                                       VerticalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                            </Grid>
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToDetailsCommand}" CommandParameter="{Binding Manga.Id}" />
+                            </Frame.GestureRecognizers>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

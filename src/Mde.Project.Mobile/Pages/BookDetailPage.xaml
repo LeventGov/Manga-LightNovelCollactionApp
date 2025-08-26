@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Mde.Project.Mobile.Pages.BookDetailPage"
+    Title="Details"
+    BackgroundColor="{AppThemeBinding Light=#F0F0F0, Dark=#121212}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="20">
+            <Image Source="{Binding Manga.CoverUrl}" 
+                   HeightRequest="200"
+                   Aspect="AspectFill"
+                   HorizontalOptions="Center" />
+
+            <Frame HasShadow="False" BorderColor="{AppThemeBinding Light=#E2E2E2, Dark=#3c3c3c}" CornerRadius="13" 
+                   BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}">
+                <VerticalStackLayout Spacing="8" Padding="14">
+                    <Label Text="Informatie" FontAttributes="Bold" FontSize="16" Margin="0,0,0,5"
+                           TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    <VerticalStackLayout Spacing="4">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Label Grid.Column="0"
+                                   Text="Titel:" FontAttributes="Bold" 
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" 
+                                   VerticalTextAlignment="Start"
+                                   Margin="0,0,8,0"/>
+                            <Label Grid.Column="1"
+                                   Text="{Binding Manga.Title}" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}"
+                                   LineBreakMode="WordWrap"
+                                   VerticalTextAlignment="Start"
+                                   HorizontalOptions="FillAndExpand"/>
+                        </Grid>
+                        <VerticalStackLayout Spacing="4" Margin="0,6,0,0">
+                            <Label Text="Beschrijving:" 
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" 
+                                   FontAttributes="Bold"/>
+                            <Label Text="{Binding Manga.Description}"
+                                   TextColor="{AppThemeBinding Light=DimGray, Dark=LightGray}"
+                                   LineBreakMode="WordWrap"
+                                   HorizontalOptions="FillAndExpand"
+                                   FontSize="13"/>
+                        </VerticalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label Text="Auteur:" WidthRequest="110"
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                            <Label Text="{Binding Manga.Author}" LineBreakMode="WordWrap" 
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label Text="Type:" WidthRequest="110"
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                            <Label Text="{Binding Manga.Type}" 
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label Text="Genres:" WidthRequest="110"
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                            <Label Text="{Binding GenresDisplay}" 
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label Text="Status:" WidthRequest="110"
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                            <Label Text="{Binding StatusDisplay}" 
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label Text="Totaal Volumes:" WidthRequest="110"
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                            <Label Text="{Binding TotalCountDisplay}" 
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label Text="Beoordeling:" WidthRequest="110"
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                            <Label Text="{Binding Manga.Rating, StringFormat='{0}/5'}" 
+                                   TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame HasShadow="False" BorderColor="{AppThemeBinding Light=#E2E2E2, Dark=#3c3c3c}" CornerRadius="13"
+                   BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}">
+                <VerticalStackLayout Spacing="8" Padding="14">
+                    <Label Text="Volume Voortgang" FontAttributes="Bold" FontSize="16" Margin="0,0,0,7"
+                           TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    <HorizontalStackLayout>
+                        <Label Text="{Binding VolumeProgressDisplay}" FontAttributes="Bold" 
+                               TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        <Label Text="{Binding ProgressPercentage}" FontSize="11" 
+                               TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
+                    </HorizontalStackLayout>
+                    <ProgressBar Progress="{Binding Progress}" HeightRequest="7" Margin="0,2" />
+                    <StackLayout>
+                        <Label Text="Volumes in bezit:" TextColor="Green" FontAttributes="Bold" FontSize="12" />
+                        <Label Text="{Binding OwnedVolumesDisplay}" FontSize="12" TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        <Label Text="Volumes die je dubbel hebt:" TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" FontAttributes="Bold" FontSize="12" />
+                        <Label Text="{Binding DuplicatesDisplay}" FontSize="12" TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
+                        <Label Text="Missende volumes:" FontAttributes="Bold" FontSize="12" TextColor="Red" Margin="0,6,0,0" />
+                        <Label Text="{Binding MissingVolumesDisplay}" FontSize="12" TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    </StackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BorderColor="{AppThemeBinding Light=#E2E2E2, Dark=#3c3c3c}" CornerRadius="13"
+                   BackgroundColor="{AppThemeBinding Light=White, Dark=#1f1f1f}">
+                <VerticalStackLayout Padding="14">
+                    <Label Text="Notities" FontAttributes="Bold" FontSize="16" 
+                           TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                    <Label Text="{Binding NotesDisplay}" 
+                           TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <HorizontalStackLayout Spacing="15" HorizontalOptions="Center">
+                <Button Text="Bewerken" Command="{Binding EditCommand}" BackgroundColor="{AppThemeBinding Light=#4386f9, Dark=#4d7fff}" TextColor="White" WidthRequest="115" />
+                <Button Text="Verwijderen" Command="{Binding DeleteCommand}" BackgroundColor="{AppThemeBinding Light=#dc2626, Dark=#ff4c4c}" TextColor="White" WidthRequest="115" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
