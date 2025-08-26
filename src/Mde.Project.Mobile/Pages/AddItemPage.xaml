@@ -14,6 +14,25 @@
             <Entry Text="{Binding Title}" Placeholder="Bijv. One Piece"
                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
 
+            <CollectionView ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedSearchResult}"
+                SelectionMode="Single"
+                HeightRequest="150"
+                BackgroundColor="{AppThemeBinding Light=White, Dark=#1a1a1a}" Margin="0,4,0,16"
+                IsVisible="{Binding ShowSuggestions}">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="4" ColumnDefinitions="Auto, *">
+                            <Image Source="{Binding CoverUrl}" HeightRequest="40" WidthRequest="30" Aspect="AspectFill" />
+                            <Label Text="{Binding Title}" FontAttributes="Bold" Grid.Column="1" VerticalOptions="Center"
+                       Margin="8,0,0,0" TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            
             <Label Text="Totaal in bezit (verplicht)" FontSize="12"
                    TextColor="{AppThemeBinding Light=Black, Dark=White}" />
             <Entry Text="{Binding TotalOwned}" Keyboard="Numeric" Placeholder="108"

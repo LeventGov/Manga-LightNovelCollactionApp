@@ -53,16 +53,4 @@ public partial class BookEditPage : ContentPage
             VolumeEntry.Text = "";
         }
     }
-
-    private void OnIrregularVolumeAddClicked(object sender, EventArgs e)
-    {
-        if (int.TryParse(IrregularVolumeEntry.Text, out int volume))
-        {
-            if (BindingContext is BookEditViewModel vm)
-            {
-                vm.AddIrregularVolume(volume);
-                IrregularVolumeEntry.Text = string.Empty;
-            }
-        }
-    }
 }

@@ -19,6 +19,25 @@
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Titel" TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
                         <Entry Text="{Binding Title}" BackgroundColor="{AppThemeBinding Light=#F8F8F8, Dark=#23232a}" TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+
+                        <CollectionView ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedSearchResult}"
+                                        SelectionMode="Single"
+                                        HeightRequest="150"
+                                        BackgroundColor="{AppThemeBinding Light=White, Dark=#23232a}" Margin="0,4,0,8"
+                                        IsVisible="{Binding ShowSuggestions}">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Vertical" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="4" ColumnDefinitions="Auto,*">
+                                        <Image Source="{Binding CoverUrl}" HeightRequest="40" WidthRequest="30" Aspect="AspectFill" />
+                                        <Label Text="{Binding Title}" FontAttributes="Bold" Grid.Column="1" VerticalOptions="Center"
+                                               Margin="8,0,0,0" TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="4">
                         <Label Text="Beschrijving" TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
@@ -137,15 +156,6 @@
                                 BackgroundColor="{AppThemeBinding Light=#EA4E41, Dark=#bb383e}"
                                 TextColor="White"
                                 WidthRequest="90"/>
-                    </HorizontalStackLayout>
-                    <HorizontalStackLayout Spacing="8" Margin="0,6,0,0">
-                        <Entry x:Name="IrregularVolumeEntry" Placeholder="Onregelm. volume toevoegen"
-                               Keyboard="Numeric"
-                               BackgroundColor="{AppThemeBinding Light=#F8F8F8, Dark=#23232a}"
-                               TextColor="{AppThemeBinding Light=Black, Dark=White}" WidthRequest="150" />
-                        <Button Text="Toevoegen" Clicked="OnIrregularVolumeAddClicked"
-                                BackgroundColor="{AppThemeBinding Light=DodgerBlue, Dark=#1e40af}"
-                                TextColor="White" WidthRequest="100" />
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
             </Frame>
