@@ -1,5 +1,11 @@
 # Whispering Codex
 
+Deze mobiele applicatie is ontwikkeld als eindproject voor het vak **Mobile Development** in het graduaat. De app werd oorspronkelijk gebouwd om een overzichtelijke collectiebeheerder te worden voor manga’s en light novels.
+
+**In de toekomst zal ik aan dit project verder werken door eerst alle verouderde (depricated) code op te lossen. Daarna pas ik features aan of verwijder ik onderdelen die specifiek waren voor de deliverables van de eindopdracht. Ook zal ik half-afgewerkte functionaliteiten volledig afwerken en optimaliseren zodat de app verder groeit voorbij het initiële eindwerk.**
+
+---
+
 Een mobiele applicatie om eenvoudig je collectie van manga’s en light novels te beheren en te visualiseren.  
 
 ---
@@ -90,3 +96,4 @@ Wireframes bevinden zich in [`/reports/wireframes`](./reports/wireframes).
 
 Dit project is ontwikkeld in het kader van **Mobile Development Essentials (MDE)**.  
 Alle gebruikte externe services (Firebase, AniList API) zijn onderhevig aan hun eigen licentievoorwaarden.  
+
